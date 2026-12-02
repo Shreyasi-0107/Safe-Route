@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SafeRoute</title>
+    <title>Login — SafeRoute</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/theme.css">
 </head>
@@ -11,16 +11,31 @@
     <nav class="navbar">
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="/"><span class="logo">🛡️</span><span class="brand-name">SafeRoute</span></a>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard.html">Live Map</a></li>
+                <li><a href="/route.html">Safe Route</a></li>
+                <li><a href="/register.html" class="btn-nav">Create Account</a></li>
+            </ul>
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
+                <span></span><span></span><span></span>
             </div>
         </div>
     </nav>
 
     <div class="auth-container">
-        <div class="auth-card">
+        <div class="auth-card glass-sheen">
             <div class="auth-header">
-                <h2>🔐 Login to SafeRoute</h2>
-                <p>Access your account to report and track incidents</p>
+                <div class="page-eyebrow" style="justify-content:center;">SECURE COMMAND ACCESS</div>
+                <h2>Sign in to SafeRoute</h2>
+                <p>Report hazards, verify live alerts, and track community reputation</p>
             </div>
 
             <div id="alertMsg" class="alert" style="display:none" role="alert" aria-live="polite"></div>
@@ -28,7 +43,7 @@
             <form id="loginForm" class="auth-form" novalidate>
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" placeholder="your@email.com"
+                    <input type="email" id="email" name="email" placeholder="responder@saferoute.org"
                            autocomplete="username" required>
                 </div>
                 <div class="form-group">
@@ -42,7 +57,7 @@
                 </label>
 
                 <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
-                    Login
+                    Sign In
                 </button>
             </form>
 
@@ -54,7 +69,6 @@
 
     <script src="/js/common.js"></script>
     <script>
-        // Already logged in? Go to the app.
         if (localStorage.getItem('token')) {
             window.location.href = '/dashboard.html';
         }
@@ -81,7 +95,7 @@
             }
 
             btn.disabled = true;
-            btn.textContent = 'Logging in...';
+            btn.textContent = 'Signing in...';
 
             try {
                 const response = await fetch('/api/auth/login', {
@@ -98,17 +112,16 @@
                     showAlert('Login successful! Redirecting...', 'success');
                     setTimeout(() => window.location.href = '/dashboard.html', 800);
                 } else {
-                    // e.g. "Invalid email or password"
                     showAlert(data.message || 'Login failed. Please try again.', 'error');
                     pwEl.focus();
                     pwEl.select();
                     btn.disabled = false;
-                    btn.textContent = 'Login';
+                    btn.textContent = 'Sign In';
                 }
             } catch (err) {
                 showAlert('Could not reach the server. Please try again.', 'error');
                 btn.disabled = false;
-                btn.textContent = 'Login';
+                btn.textContent = 'Sign In';
             }
         });
 

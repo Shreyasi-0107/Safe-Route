@@ -3,18 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Incident - SafeRoute</title>
+    <title>Report Incident — SafeRoute</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/map.css">
+    <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        .report-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .step-panel { display: none; }
+        .step-panel.active { display: block; animation: fadeStep 0.22s ease; }
+        @keyframes fadeStep { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--line);
+        }
+        .field-hint {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.74rem;
+            color: var(--gray-light);
+            margin-top: 0.3rem;
+            font-family: var(--font-mono);
+        }
+        .review-summary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: grid;
+            gap: 0.55rem;
+            font-size: 0.86rem;
+        }
+        .review-row { display: flex; justify-content: space-between; gap: 1rem; }
+        .review-row span:first-child { color: var(--gray); }
+        .review-row span:last-child { color: var(--white); font-weight: 600; text-align: right; }
+        @media (max-width: 920px) {
+            .report-layout { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="/"><span class="logo">🛡️</span><span class="brand-name">SafeRoute</span></a>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+                <span class="nav-live-pill"><span class="nav-live-dot"></span>DISPATCH</span>
             </div>
+
             <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
                 <li><a href="/dashboard.html">Live Map</a></li>
@@ -26,31 +77,60 @@
                 <li id="loginNavItem"><a href="/login.html" class="btn-nav">Login</a></li>
                 <li id="logoutNavItem" style="display:none"><a href="#" onclick="logout()" class="btn-nav btn-logout">Logout</a></li>
             </ul>
-            <div class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
+                <span></span><span></span><span></span>
+            </div>
         </div>
     </nav>
 
     <div class="page-container">
         <div class="page-header">
-            <h1>🚨 Report an Incident</h1>
-            <p class="text-muted">Help your community by reporting road blocks, floods, accidents, and other emergencies</p>
+            <div>
+                <div class="page-eyebrow">EMERGENCY DISPATCH REPORTING</div>
+                <h1>Report an Incident</h1>
+                <p>Submit verified hazard coordinates to alert nearby responders and update Safe Route risk scoring.</p>
+            </div>
         </div>
 
-        <div id="alertMsg" class="alert" style="display:none"></div>
+        <div id="alertMsg" class="alert" style="display:none" role="alert" aria-live="polite"></div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start;">
-            <div class="card">
-                <h3>📝 Incident Details</h3>
-                <form id="reportForm" class="auth-form">
-                    <div class="form-group">
-                        <label for="title">Title *</label>
-                        <input type="text" id="title" placeholder="Brief title (e.g. 'Road blocked near GT Road')" required maxlength="100">
+        <div class="report-layout">
+            <!-- Left Multi-Step Glass Form -->
+            <div class="card glass-sheen">
+                <div class="wizard-steps" role="tablist" aria-label="Report steps">
+                    <div class="wizard-step active" id="stepInd1" onclick="goToStep(1)">
+                        <span class="wizard-num">1</span>
+                        <span class="wizard-label">Category &amp; Severity</span>
                     </div>
+                    <div class="wizard-step" id="stepInd2" onclick="goToStep(2)">
+                        <span class="wizard-num">2</span>
+                        <span class="wizard-label">Incident Details</span>
+                    </div>
+                    <div class="wizard-step" id="stepInd3" onclick="goToStep(3)">
+                        <span class="wizard-num">3</span>
+                        <span class="wizard-label">Location &amp; Submit</span>
+                    </div>
+                </div>
 
-                    <div class="form-row">
+                <form id="reportForm" class="auth-form" novalidate>
+                    <!-- Step 1: Type & Severity -->
+                    <div class="step-panel active" id="step1">
                         <div class="form-group">
-                            <label for="type">Incident Type *</label>
-                            <select id="type" required>
+                            <label for="type">Incident Category *</label>
+                            <div class="option-grid" id="typeTiles">
+                                <button type="button" class="option-tile" data-type="road_blocked" onclick="selectType('road_blocked', this)">🚧 Road Blocked</button>
+                                <button type="button" class="option-tile" data-type="waterlogging" onclick="selectType('waterlogging', this)">🌊 Waterlogging</button>
+                                <button type="button" class="option-tile" data-type="accident" onclick="selectType('accident', this)">💥 Accident</button>
+                                <button type="button" class="option-tile" data-type="fire" onclick="selectType('fire', this)">🔥 Fire</button>
+                                <button type="button" class="option-tile" data-type="unsafe_area" onclick="selectType('unsafe_area', this)">⚠️ Unsafe Area</button>
+                                <button type="button" class="option-tile" data-type="traffic_jam" onclick="selectType('traffic_jam', this)">🚗 Traffic Jam</button>
+                                <button type="button" class="option-tile" data-type="ambulance_access" onclick="selectType('ambulance_access', this)">🚑 Ambulance Access</button>
+                                <button type="button" class="option-tile" data-type="shelter_open" onclick="selectType('shelter_open', this)">🏠 Shelter Open</button>
+                                <button type="button" class="option-tile" data-type="shelter_closed" onclick="selectType('shelter_closed', this)">🏚️ Shelter Closed</button>
+                                <button type="button" class="option-tile" data-type="other" onclick="selectType('other', this)">❗ Other</button>
+                            </div>
+                            <select id="type" required style="margin-top:0.6rem;">
                                 <option value="">Select type...</option>
                                 <option value="road_blocked">🚧 Road Blocked</option>
                                 <option value="waterlogging">🌊 Waterlogging</option>
@@ -64,53 +144,123 @@
                                 <option value="other">❗ Other</option>
                             </select>
                         </div>
+
                         <div class="form-group">
-                            <label for="severity">Severity *</label>
-                            <select id="severity" required>
+                            <label for="severity">Severity Level *</label>
+                            <div class="severity-grid" id="sevTiles">
+                                <button type="button" class="sev-tile" data-val="low" onclick="selectSeverity('low', this)">
+                                    <span>Low</span>
+                                    <span style="font-size:0.68rem; opacity:0.8;">Minor delay</span>
+                                </button>
+                                <button type="button" class="sev-tile" data-val="medium" onclick="selectSeverity('medium', this)">
+                                    <span>Medium</span>
+                                    <span style="font-size:0.68rem; opacity:0.8;">Caution advised</span>
+                                </button>
+                                <button type="button" class="sev-tile" data-val="high" onclick="selectSeverity('high', this)">
+                                    <span>High</span>
+                                    <span style="font-size:0.68rem; opacity:0.8;">Avoid corridor</span>
+                                </button>
+                                <button type="button" class="sev-tile" data-val="critical" onclick="selectSeverity('critical', this)">
+                                    <span>Critical</span>
+                                    <span style="font-size:0.68rem; opacity:0.8;">Immediate hazard</span>
+                                </button>
+                            </div>
+                            <select id="severity" required style="margin-top:0.6rem;">
                                 <option value="">Select severity...</option>
-                                <option value="low">🟢 Low</option>
-                                <option value="medium">🟡 Medium</option>
-                                <option value="high">🟠 High</option>
-                                <option value="critical">🔴 Critical</option>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
                             </select>
                         </div>
-                    </div>
 
-                    <div class="form-group">
-                        <label for="description">Description *</label>
-                        <textarea id="description" rows="3" placeholder="Describe the incident in detail..." required minlength="10"></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="address">Address / Landmark</label>
-                        <input type="text" id="address" placeholder="e.g. Near Bus Stand, GT Road">
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="latitude">Latitude *</label>
-                            <input type="number" id="latitude" step="any" placeholder="31.2200" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="longitude">Longitude *</label>
-                            <input type="number" id="longitude" step="any" placeholder="75.7700" required>
+                        <div class="step-actions">
+                            <span class="text-muted" style="font-size:0.78rem;">Step 1 of 3</span>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(1)">Continue to Details →</button>
                         </div>
                     </div>
 
-                    <button type="button" class="btn btn-outline btn-sm" onclick="detectLocation()" id="detectBtn">
-                        📍 Detect My Location
-                    </button>
+                    <!-- Step 2: Incident Details -->
+                    <div class="step-panel" id="step2">
+                        <div class="form-group">
+                            <label for="title">Incident Title *</label>
+                            <input type="text" id="title" placeholder="Brief summary (e.g. 'Waterlogging near GT Road Underpass')" required maxlength="100" oninput="updateCounters()">
+                            <div class="field-hint">
+                                <span>Clear, concise headline</span>
+                                <span id="titleCounter">0 / 100</span>
+                            </div>
+                        </div>
 
-                    <button type="submit" class="btn btn-danger btn-full" id="submitBtn" style="margin-top:.75rem">
-                        🚨 Submit Report
-                    </button>
+                        <div class="form-group">
+                            <label for="description">Detailed Description *</label>
+                            <textarea id="description" rows="4" placeholder="Describe lane closures, water depth, fire spread, or detour advice..." required minlength="10" oninput="updateCounters()"></textarea>
+                            <div class="field-hint">
+                                <span>Minimum 10 characters</span>
+                                <span id="descCounter">0 chars</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group geocode-wrap">
+                            <label for="address">Address / Landmark (Search or Enter)</label>
+                            <div style="display:flex; gap:0.5rem;">
+                                <input type="text" id="address" placeholder="e.g. Near Bus Stand, Phagwara" autocomplete="off">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="searchAddressGeocode()">Search</button>
+                            </div>
+                            <div id="geocodeDropdown" class="geocode-results"></div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button type="button" class="btn btn-outline" onclick="goToStep(1)">← Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(2)">Pin Location →</button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Location & Review -->
+                    <div class="step-panel" id="step3">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Latitude *</label>
+                                <input type="number" id="latitude" step="any" placeholder="31.220000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="longitude">Longitude *</label>
+                                <input type="number" id="longitude" step="any" placeholder="75.770000" required>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline btn-sm" onclick="detectLocation()" id="detectBtn">
+                            📍 Detect My Location
+                        </button>
+
+                        <div class="review-summary" id="reviewSummary">
+                            <div class="review-row"><span>Category</span><span id="revType">--</span></div>
+                            <div class="review-row"><span>Severity</span><span id="revSeverity">--</span></div>
+                            <div class="review-row"><span>Headline</span><span id="revTitle">--</span></div>
+                            <div class="review-row"><span>Landmark</span><span id="revAddress">Pinpointed on map</span></div>
+                        </div>
+
+                        <div class="step-actions">
+                            <button type="button" class="btn btn-outline" onclick="goToStep(2)">← Back</button>
+                            <button type="submit" class="btn btn-danger" id="submitBtn">
+                                Submit Incident Report
+                            </button>
+                        </div>
+                    </div>
                 </form>
             </div>
 
-            <div class="card" style="position:sticky; top:80px;">
-                <h3>📍 Select Location on Map</h3>
-                <p class="text-muted" style="font-size:.82rem; margin-bottom:.75rem">Click on the map to set the incident location, or use "Detect My Location"</p>
-                <div id="map" style="height:400px; border-radius:8px;"></div>
+            <!-- Right Interactive Map -->
+            <div class="card glass-sheen" style="position:sticky; top:82px; padding:1rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+                    <h3 style="margin:0;">Select Coordinates on Map</h3>
+                    <span class="mono" id="coordReadout" style="font-size:0.74rem; color:var(--primary);">Click map to pin</span>
+                </div>
+                <p class="text-muted" style="font-size:0.82rem; margin-bottom:0.85rem;">
+                    Click anywhere on the map to drop the hazard pin, or use "Detect My Location" in Step 3.
+                </p>
+                <div class="map-container" style="min-height:430px;">
+                    <div id="map" style="height:430px;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -119,7 +269,6 @@
     <script src="/js/common.js"></script>
     <script src="/js/auth.js"></script>
     <script>
-        // Require login to report
         if (!localStorage.getItem('token')) {
             showToast('Please login to report an incident', 'error');
             setTimeout(() => window.location.href = '/login.html', 1500);
@@ -132,8 +281,8 @@
         }).addTo(reportMap);
 
         let marker = null;
+        let currentStep = 1;
 
-        // Click on map to set location
         reportMap.on('click', function(e) {
             setMarker(e.latlng.lat, e.latlng.lng);
         });
@@ -143,14 +292,130 @@
             marker = L.marker([lat, lng]).addTo(reportMap);
             document.getElementById('latitude').value = lat.toFixed(6);
             document.getElementById('longitude').value = lng.toFixed(6);
+            document.getElementById('coordReadout').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
             reportMap.setView([lat, lng], 15);
+        }
+
+        // Sync select dropdowns & visual tiles
+        function selectType(val, btn) {
+            document.getElementById('type').value = val;
+            document.querySelectorAll('#typeTiles .option-tile').forEach(b => b.classList.remove('selected'));
+            if (btn) btn.classList.add('selected');
+        }
+
+        function selectSeverity(val, btn) {
+            document.getElementById('severity').value = val;
+            document.querySelectorAll('#sevTiles .sev-tile').forEach(b => b.classList.remove('selected'));
+            if (btn) btn.classList.add('selected');
+        }
+
+        document.getElementById('type').addEventListener('change', (e) => {
+            const val = e.target.value;
+            document.querySelectorAll('#typeTiles .option-tile').forEach(b => {
+                b.classList.toggle('selected', b.dataset.type === val);
+            });
+        });
+
+        document.getElementById('severity').addEventListener('change', (e) => {
+            const val = e.target.value;
+            document.querySelectorAll('#sevTiles .sev-tile').forEach(b => {
+                b.classList.toggle('selected', b.dataset.val === val);
+            });
+        });
+
+        function updateCounters() {
+            const title = document.getElementById('title').value;
+            const desc = document.getElementById('description').value;
+            document.getElementById('titleCounter').textContent = `${title.length} / 100`;
+            document.getElementById('descCounter').textContent = `${desc.trim().length} chars`;
+        }
+
+        function goToStep(step) {
+            currentStep = step;
+            [1, 2, 3].forEach(n => {
+                document.getElementById(`step${n}`).classList.toggle('active', n === step);
+                const ind = document.getElementById(`stepInd${n}`);
+                ind.classList.toggle('active', n === step);
+                ind.classList.toggle('completed', n < step);
+            });
+
+            if (step === 3) {
+                const t = document.getElementById('type').value;
+                const s = document.getElementById('severity').value;
+                document.getElementById('revType').textContent = t ? getTypeLabel(t) : 'Not selected';
+                document.getElementById('revSeverity').textContent = s ? s.toUpperCase() : 'Not selected';
+                document.getElementById('revTitle').textContent = document.getElementById('title').value.trim() || 'Not entered';
+                document.getElementById('revAddress').textContent = document.getElementById('address').value.trim() || 'Pinpointed on map';
+            }
+        }
+
+        function nextStep(from) {
+            if (from === 1) {
+                if (!document.getElementById('type').value) {
+                    showToast('Please select an incident category', 'error');
+                    return;
+                }
+                if (!document.getElementById('severity').value) {
+                    showToast('Please select a severity level', 'error');
+                    return;
+                }
+                goToStep(2);
+            } else if (from === 2) {
+                const title = document.getElementById('title').value.trim();
+                const desc = document.getElementById('description').value.trim();
+                if (title.length < 3) {
+                    showToast('Please enter a descriptive incident title', 'error');
+                    document.getElementById('title').focus();
+                    return;
+                }
+                if (desc.length < 10) {
+                    showToast('Description must be at least 10 characters', 'error');
+                    document.getElementById('description').focus();
+                    return;
+                }
+                goToStep(3);
+            }
+        }
+
+        // Geocode lookup via existing /api/geocode endpoint
+        async function searchAddressGeocode() {
+            const q = document.getElementById('address').value.trim();
+            const dd = document.getElementById('geocodeDropdown');
+            if (q.length < 3) {
+                showToast('Enter at least 3 characters to search address', 'info');
+                return;
+            }
+            try {
+                const res = await fetch('/api/geocode?q=' + encodeURIComponent(q));
+                const data = await res.json();
+                if (!data.results || data.results.length === 0) {
+                    dd.innerHTML = '<div class="geocode-item">No locations found</div>';
+                    dd.classList.add('open');
+                    return;
+                }
+                dd.innerHTML = data.results.map(r => `
+                    <div class="geocode-item" onclick='pickGeocode(${JSON.stringify(r.name)}, ${r.lat}, ${r.lng})'>
+                        ${escapeHtml(r.name)}
+                    </div>
+                `).join('');
+                dd.classList.add('open');
+            } catch {
+                showToast('Address lookup failed. Click on the map instead.', 'error');
+            }
+        }
+
+        function pickGeocode(name, lat, lng) {
+            document.getElementById('address').value = name.split(',').slice(0, 3).join(',');
+            document.getElementById('geocodeDropdown').classList.remove('open');
+            setMarker(lat, lng);
+            showToast('Location pinned from address!', 'success');
         }
 
         // Detect current location
         function detectLocation() {
             const btn = document.getElementById('detectBtn');
             btn.disabled = true;
-            btn.textContent = '📍 Detecting...';
+            btn.textContent = 'Detecting GPS...';
 
             if (!navigator.geolocation) {
                 showAlert('Geolocation not supported by your browser', 'error');
@@ -166,7 +431,7 @@
                     btn.textContent = '📍 Detect My Location';
                     showToast('Location detected!', 'success');
                 },
-                (err) => {
+                () => {
                     showAlert('Could not detect location. Please click on the map instead.', 'error');
                     btn.disabled = false;
                     btn.textContent = '📍 Detect My Location';
@@ -177,19 +442,35 @@
         // Submit form
         document.getElementById('reportForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const title = document.getElementById('title').value.trim();
+            const type = document.getElementById('type').value;
+            const description = document.getElementById('description').value.trim();
+            const severity = document.getElementById('severity').value;
+            const latitude = document.getElementById('latitude').value;
+            const longitude = document.getElementById('longitude').value;
+            const address = document.getElementById('address').value.trim();
+
+            if (!type || !severity) {
+                goToStep(1);
+                showAlert('Please select incident category and severity.', 'error');
+                return;
+            }
+            if (!title || description.length < 10) {
+                goToStep(2);
+                showAlert('Please provide a title and description (min 10 characters).', 'error');
+                return;
+            }
+            if (!latitude || !longitude) {
+                goToStep(3);
+                showAlert('Please click on the map or use Detect My Location to set coordinates.', 'error');
+                return;
+            }
+
             const btn = document.getElementById('submitBtn');
             btn.disabled = true;
-            btn.textContent = 'Submitting...';
+            btn.textContent = 'Submitting Report...';
 
-            const payload = {
-                title: document.getElementById('title').value.trim(),
-                type: document.getElementById('type').value,
-                description: document.getElementById('description').value.trim(),
-                severity: document.getElementById('severity').value,
-                latitude: document.getElementById('latitude').value,
-                longitude: document.getElementById('longitude').value,
-                address: document.getElementById('address').value.trim()
-            };
+            const payload = { title, type, description, severity, latitude, longitude, address };
 
             try {
                 const data = await apiFetch('/incidents', {
@@ -198,17 +479,17 @@
                 });
 
                 if (data && data.success) {
-                    showAlert('✅ Incident reported successfully! Redirecting to dashboard...', 'success');
-                    setTimeout(() => window.location.href = '/dashboard.html', 2000);
+                    showAlert('Incident reported successfully! Redirecting to Command Map...', 'success');
+                    setTimeout(() => window.location.href = '/dashboard.html', 1800);
                 } else {
                     showAlert(data?.message || 'Failed to submit report', 'error');
                     btn.disabled = false;
-                    btn.textContent = '🚨 Submit Report';
+                    btn.textContent = 'Submit Incident Report';
                 }
             } catch (err) {
                 showAlert('Network error. Please try again.', 'error');
                 btn.disabled = false;
-                btn.textContent = '🚨 Submit Report';
+                btn.textContent = 'Submit Incident Report';
             }
         });
 

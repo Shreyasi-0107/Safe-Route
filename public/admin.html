@@ -3,18 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - SafeRoute</title>
+    <title>Admin Command Center — SafeRoute</title>
     <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/dashboard.css">
-<link rel="stylesheet" href="/css/theme.css">
-    
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/theme.css">
+    <style>
+        .admin-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .admin-kpi-card {
+            padding: 1.15rem 1.25rem;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .admin-kpi-val {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--white);
+        }
+        .admin-kpi-lbl {
+            font-size: 0.78rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        .admin-tabs-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            padding: 0.4rem;
+            border-radius: 14px;
+            background: rgba(10, 15, 28, 0.7);
+            border: 1px solid var(--line);
+            width: fit-content;
+        }
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem;
+        }
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+        }
+        .table-search {
+            padding: 0.5rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid var(--line-strong);
+            background: rgba(6, 10, 19, 0.78);
+            color: var(--white);
+            font-size: 0.84rem;
+            min-width: 220px;
+        }
+        .table-search:focus { outline: none; border-color: var(--primary); }
+        @media (max-width: 900px) {
+            .admin-stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="/"><span class="logo">🛡️</span><span class="brand-name">SafeRoute</span></a>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+                <span class="nav-live-pill" style="color:#FBBF24; background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.3);">ADMIN OPS</span>
             </div>
+
             <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
                 <li><a href="/dashboard.html">Live Map</a></li>
@@ -26,49 +96,74 @@
                 <li id="loginNavItem"><a href="/login.html" class="btn-nav">Login</a></li>
                 <li id="logoutNavItem" style="display:none"><a href="#" onclick="logout()" class="btn-nav btn-logout">Logout</a></li>
             </ul>
-            <div class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
+                <span></span><span></span><span></span>
+            </div>
         </div>
     </nav>
 
     <div class="page-container">
         <div class="page-header">
-            <h1>🛡️ Admin Dashboard</h1>
+            <div>
+                <div class="page-eyebrow">SYSTEM GOVERNANCE &amp; TELEMETRY</div>
+                <h1>Admin Command Center</h1>
+                <p>Monitor platform-wide analytics, moderate active incidents, and manage user roles &amp; verification trust.</p>
+            </div>
         </div>
 
-        <!-- Stats Overview -->
-        <div id="statsGrid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:1.5rem;">
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800" id="sTotalInc">--</div><div class="text-muted">Total Incidents</div></div>
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800;color:var(--danger)" id="sActiveInc">--</div><div class="text-muted">Active Incidents</div></div>
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800;color:var(--success)" id="sResolved">--</div><div class="text-muted">Resolved</div></div>
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800" id="sTotalUsers">--</div><div class="text-muted">Total Users</div></div>
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800;color:var(--primary)" id="sShelters">--</div><div class="text-muted">Shelters</div></div>
-            <div class="card" style="text-align:center"><div class="stat-number" style="font-size:2rem;font-weight:800;color:var(--warning)" id="sHighSev">--</div><div class="text-muted">High Severity</div></div>
+        <!-- KPI Stats Overview -->
+        <div id="statsGrid" class="admin-kpi-grid">
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" id="sTotalInc">--</span>
+                <span class="admin-kpi-lbl">Total Incidents</span>
+            </div>
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" style="color:#FF6B77;" id="sActiveInc">--</span>
+                <span class="admin-kpi-lbl">Active Incidents</span>
+            </div>
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" style="color:var(--safe-bright);" id="sResolved">--</span>
+                <span class="admin-kpi-lbl">Resolved</span>
+            </div>
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" id="sTotalUsers">--</span>
+                <span class="admin-kpi-lbl">Registered Users</span>
+            </div>
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" style="color:var(--primary);" id="sShelters">--</span>
+                <span class="admin-kpi-lbl">Open / Total Shelters</span>
+            </div>
+            <div class="card admin-kpi-card glass-sheen">
+                <span class="admin-kpi-val" style="color:#FBBF24;" id="sHighSev">--</span>
+                <span class="admin-kpi-lbl">High &amp; Critical Active</span>
+            </div>
         </div>
 
-        <!-- Tabs -->
-        <div style="display:flex; gap:.5rem; margin-bottom:1rem; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="showTab('stats')" id="tabStats">📊 Statistics</button>
-            <button class="btn btn-outline btn-sm" onclick="showTab('incidents')" id="tabIncidents">🚨 Incidents</button>
-            <button class="btn btn-outline btn-sm" onclick="showTab('users')" id="tabUsers">👥 Users</button>
+        <!-- Navigation Tabs -->
+        <div class="admin-tabs-bar">
+            <button class="btn btn-primary btn-sm" onclick="showTab('stats')" id="tabStats">Statistics &amp; Analytics</button>
+            <button class="btn btn-outline btn-sm" onclick="showTab('incidents')" id="tabIncidents">Incident Management</button>
+            <button class="btn btn-outline btn-sm" onclick="showTab('users')" id="tabUsers">Users &amp; Verification</button>
         </div>
 
         <!-- Stats Tab -->
         <div id="statsTab">
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
-                <div class="card">
-                    <h3>📊 Incidents by Type</h3>
+            <div class="admin-stats-grid">
+                <div class="card glass-sheen">
+                    <h3>Active Incidents by Category</h3>
                     <div id="byType"><div class="loading-spinner">Loading...</div></div>
                 </div>
-                <div class="card">
-                    <h3>📈 Incidents by Severity</h3>
+                <div class="card glass-sheen">
+                    <h3>Severity Distribution</h3>
                     <div id="bySeverity"><div class="loading-spinner">Loading...</div></div>
                 </div>
-                <div class="card">
-                    <h3>📅 Last 7 Days</h3>
+                <div class="card glass-sheen">
+                    <h3>Last 7 Days Activity</h3>
                     <div id="perDay"><div class="loading-spinner">Loading...</div></div>
                 </div>
-                <div class="card">
-                    <h3>🏆 Top Reporters</h3>
+                <div class="card glass-sheen">
+                    <h3>Top Verified Reporters</h3>
                     <div id="topReporters"><div class="loading-spinner">Loading...</div></div>
                 </div>
             </div>
@@ -76,11 +171,12 @@
 
         <!-- Incidents Tab -->
         <div id="incidentsTab" style="display:none">
-            <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:.5rem;">
-                    <h3 style="margin:0">All Incidents</h3>
-                    <div style="display:flex; gap:.5rem;">
-                        <select id="filterStatus" onchange="loadAdminIncidents()" style="padding:.35rem .5rem; border:1px solid var(--border); border-radius:6px; font-size:.82rem">
+            <div class="card glass-sheen">
+                <div class="table-toolbar">
+                    <h3 style="margin:0;">Incident Queue</h3>
+                    <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="incidentSearchInput" class="table-search" placeholder="Search title, reporter, type..." oninput="filterIncidentRows()">
+                        <select id="filterStatus" onchange="loadAdminIncidents()" class="table-select">
                             <option value="">All Status</option>
                             <option value="active">Active</option>
                             <option value="resolved">Resolved</option>
@@ -89,18 +185,19 @@
                         </select>
                     </div>
                 </div>
-                <div style="overflow-x:auto">
-                    <table style="width:100%; border-collapse:collapse; font-size:.85rem" id="incidentsTable">
+
+                <div style="overflow-x:auto;">
+                    <table class="glass-table" id="incidentsTable">
                         <thead>
-                            <tr style="background:var(--light); text-align:left">
-                                <th style="padding:.6rem .5rem">Title</th>
-                                <th style="padding:.6rem .5rem">Type</th>
-                                <th style="padding:.6rem .5rem">Severity</th>
-                                <th style="padding:.6rem .5rem">Status</th>
-                                <th style="padding:.6rem .5rem">Reporter</th>
-                                <th style="padding:.6rem .5rem">Verified</th>
-                                <th style="padding:.6rem .5rem">Date</th>
-                                <th style="padding:.6rem .5rem">Actions</th>
+                            <tr>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th>Reporter</th>
+                                <th>Verified</th>
+                                <th>Reported</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="incidentsBody">
@@ -108,25 +205,35 @@
                         </tbody>
                     </table>
                 </div>
-                <div id="incidentPagination" style="display:flex; justify-content:center; gap:.5rem; margin-top:1rem"></div>
+                <div id="incidentPagination" style="display:flex; justify-content:center; gap:0.45rem; margin-top:1.1rem; flex-wrap:wrap;"></div>
             </div>
         </div>
 
         <!-- Users Tab -->
         <div id="usersTab" style="display:none">
-            <div class="card">
-                <h3>All Users</h3>
-                <div style="overflow-x:auto">
-                    <table style="width:100%; border-collapse:collapse; font-size:.85rem">
+            <div class="card glass-sheen">
+                <div class="table-toolbar">
+                    <h3 style="margin:0;">Users &amp; Verification Reputation</h3>
+                    <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="userSearchInput" class="table-search" placeholder="Search name or email..." oninput="filterUserRows()">
+                        <select id="userRoleFilter" onchange="filterUserRows()" class="table-select">
+                            <option value="">All Roles</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="glass-table">
                         <thead>
-                            <tr style="background:var(--light); text-align:left">
-                                <th style="padding:.6rem .5rem">Name</th>
-                                <th style="padding:.6rem .5rem">Email</th>
-                                <th style="padding:.6rem .5rem">Role</th>
-                                <th style="padding:.6rem .5rem">Reputation</th>
-                                <th style="padding:.6rem .5rem">Reports</th>
-                                <th style="padding:.6rem .5rem">Joined</th>
-                                <th style="padding:.6rem .5rem">Actions</th>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Reputation</th>
+                                <th>Reports / Verified</th>
+                                <th>Joined</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody id="usersBody">
@@ -141,7 +248,6 @@
     <script src="/js/common.js"></script>
     <script src="/js/auth.js"></script>
     <script>
-        // Require admin
         const user = getCurrentUser();
         if (!user || user.role !== 'admin') {
             showToast('Admin access required', 'error');
@@ -149,8 +255,9 @@
         }
 
         let currentPage = 1;
+        let cachedIncidents = [];
+        let cachedUsers = [];
 
-        // Load stats on init
         loadStatistics();
 
         async function loadStatistics() {
@@ -161,47 +268,69 @@
                 const s = data.statistics;
                 const o = s.overview;
 
-                // Overview cards
-                setText('sTotalInc', o.totalIncidents);
-                setText('sActiveInc', o.activeIncidents);
-                setText('sResolved', o.resolvedIncidents);
-                setText('sTotalUsers', o.totalUsers);
+                animateCounter(document.getElementById('sTotalInc'), o.totalIncidents);
+                animateCounter(document.getElementById('sActiveInc'), o.activeIncidents);
+                animateCounter(document.getElementById('sResolved'), o.resolvedIncidents);
+                animateCounter(document.getElementById('sTotalUsers'), o.totalUsers);
                 setText('sShelters', `${o.openShelters}/${o.totalShelters}`);
-                setText('sHighSev', o.highSeverityCount);
+                animateCounter(document.getElementById('sHighSev'), o.highSeverityCount);
 
-                // By Type
+                // By Type visual bars
+                const maxType = s.incidentsByType.length ? Math.max(...s.incidentsByType.map(x => x.count)) : 1;
                 document.getElementById('byType').innerHTML = s.incidentsByType.length ?
                     s.incidentsByType.map(t => `
-                        <div style="display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border); font-size:.85rem">
-                            <span>${getTypeIcon(t._id)} ${getTypeLabel(t._id)}</span>
-                            <strong>${t.count}</strong>
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-label">
+                                <span style="color:${getTypeColor(t._id)}; display:inline-flex;">${getTypeSvg(t._id, 14)}</span>
+                                <span>${escapeHtml(getTypeLabel(t._id))}</span>
+                            </div>
+                            <div class="chart-bar-track">
+                                <div class="chart-bar-fill" style="width:${(t.count / maxType) * 100}%; background:${getTypeColor(t._id)};"></div>
+                            </div>
+                            <div class="chart-bar-val">${t.count}</div>
                         </div>
                     `).join('') : '<p class="no-data">No data</p>';
 
-                // By Severity
+                // By Severity visual bars
+                const maxSev = s.incidentsBySeverity.length ? Math.max(...s.incidentsBySeverity.map(x => x.count)) : 1;
                 document.getElementById('bySeverity').innerHTML = s.incidentsBySeverity.length ?
                     s.incidentsBySeverity.map(t => `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:.4rem 0; border-bottom:1px solid var(--border); font-size:.85rem">
-                            <span class="severity-badge severity-${t._id}">${t._id}</span>
-                            <strong>${t.count}</strong>
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-label">
+                                <span class="severity-badge severity-${t._id}">${escapeHtml(t._id)}</span>
+                            </div>
+                            <div class="chart-bar-track">
+                                <div class="chart-bar-fill" style="width:${(t.count / maxSev) * 100}%; background:${getSeverityColor(t._id)};"></div>
+                            </div>
+                            <div class="chart-bar-val">${t.count}</div>
                         </div>
                     `).join('') : '<p class="no-data">No data</p>';
 
-                // Per Day
+                // Per Day visual bars
+                const maxDay = s.incidentsPerDay.length ? Math.max(...s.incidentsPerDay.map(x => x.count)) : 1;
                 document.getElementById('perDay').innerHTML = s.incidentsPerDay.length ?
                     s.incidentsPerDay.map(d => `
-                        <div style="display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border); font-size:.85rem">
-                            <span>📅 ${d._id.date}</span>
-                            <strong>${d.count} incidents</strong>
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-label mono" style="font-size:0.78rem;">${escapeHtml(d._id.date)}</div>
+                            <div class="chart-bar-track">
+                                <div class="chart-bar-fill" style="width:${(d.count / maxDay) * 100}%; background:#38BDF8;"></div>
+                            </div>
+                            <div class="chart-bar-val">${d.count}</div>
                         </div>
                     `).join('') : '<p class="no-data">No incidents in the last 7 days</p>';
 
                 // Top Reporters
                 document.getElementById('topReporters').innerHTML = s.topReporters.length ?
                     s.topReporters.map((r, i) => `
-                        <div style="display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border); font-size:.85rem">
-                            <span>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '👤'} ${escapeHtml(r.name)}</span>
-                            <span>${r.reportsCount} reports · ⭐ ${r.reputation}</span>
+                        <div class="report-item">
+                            <div class="report-info">
+                                <span class="mono" style="width:24px; color:${i < 3 ? '#FBBF24' : 'var(--gray)'}; font-weight:700;">#${i + 1}</span>
+                                <div>
+                                    <strong style="color:var(--white);">${escapeHtml(r.name)}</strong>
+                                    <div class="report-meta">${r.reportsCount} reports · ${r.verifiedReportsCount || 0} verified</div>
+                                </div>
+                            </div>
+                            <span class="reputation-badge" style="margin:0;">${r.reputation} pts</span>
                         </div>
                     `).join('') : '<p class="no-data">No reporters yet</p>';
 
@@ -210,7 +339,6 @@
             }
         }
 
-        // Tab switching
         function showTab(tab) {
             document.getElementById('statsTab').style.display = tab === 'stats' ? '' : 'none';
             document.getElementById('incidentsTab').style.display = tab === 'incidents' ? '' : 'none';
@@ -224,7 +352,6 @@
             if (tab === 'users') loadUsers();
         }
 
-        // Load incidents
         async function loadAdminIncidents(page = 1) {
             currentPage = page;
             const status = document.getElementById('filterStatus').value;
@@ -234,30 +361,9 @@
                 const data = await apiFetch(url);
                 if (!data?.success) return;
 
-                const tbody = document.getElementById('incidentsBody');
-                tbody.innerHTML = data.incidents.map(inc => `
-                    <tr style="border-bottom:1px solid var(--border)">
-                        <td style="padding:.5rem">${escapeHtml(inc.title)}</td>
-                        <td style="padding:.5rem">${getTypeIcon(inc.type)} ${getTypeLabel(inc.type)}</td>
-                        <td style="padding:.5rem"><span class="severity-badge severity-${inc.severity}">${inc.severity}</span></td>
-                        <td style="padding:.5rem">
-                            <select onchange="updateStatus('${inc._id}', this.value)" style="padding:.25rem; border:1px solid var(--border); border-radius:4px; font-size:.8rem">
-                                <option value="active" ${inc.status === 'active' ? 'selected' : ''}>Active</option>
-                                <option value="resolved" ${inc.status === 'resolved' ? 'selected' : ''}>Resolved</option>
-                                <option value="expired" ${inc.status === 'expired' ? 'selected' : ''}>Expired</option>
-                                <option value="false_report" ${inc.status === 'false_report' ? 'selected' : ''}>False Report</option>
-                            </select>
-                        </td>
-                        <td style="padding:.5rem">${inc.reportedBy?.name || 'Unknown'}</td>
-                        <td style="padding:.5rem">✅ ${inc.verificationCount || 0}</td>
-                        <td style="padding:.5rem">${timeAgo(inc.createdAt)}</td>
-                        <td style="padding:.5rem">
-                            <button class="btn btn-danger btn-sm" onclick="deleteIncident('${inc._id}')" style="padding:.2rem .5rem; font-size:.75rem">🗑️</button>
-                        </td>
-                    </tr>
-                `).join('');
+                cachedIncidents = data.incidents || [];
+                renderIncidentRows(cachedIncidents);
 
-                // Pagination
                 const pagDiv = document.getElementById('incidentPagination');
                 let pagHtml = '';
                 for (let p = 1; p <= data.pages; p++) {
@@ -270,7 +376,51 @@
             }
         }
 
-        // Update incident status
+        function filterIncidentRows() {
+            const q = (document.getElementById('incidentSearchInput')?.value || '').trim().toLowerCase();
+            const filtered = cachedIncidents.filter(inc => {
+                if (!q) return true;
+                return (inc.title || '').toLowerCase().includes(q) ||
+                       (inc.reportedBy?.name || '').toLowerCase().includes(q) ||
+                       getTypeLabel(inc.type).toLowerCase().includes(q);
+            });
+            renderIncidentRows(filtered);
+        }
+
+        function renderIncidentRows(list) {
+            const tbody = document.getElementById('incidentsBody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="no-data">No incidents found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(inc => `
+                <tr>
+                    <td style="color:var(--white); font-weight:500;">${escapeHtml(inc.title)}</td>
+                    <td>
+                        <span style="display:inline-flex; align-items:center; gap:0.4rem; color:${getTypeColor(inc.type)};">
+                            ${getTypeSvg(inc.type, 14)}
+                            <span style="color:var(--dark-light);">${escapeHtml(getTypeLabel(inc.type))}</span>
+                        </span>
+                    </td>
+                    <td><span class="severity-badge severity-${inc.severity}">${escapeHtml(inc.severity)}</span></td>
+                    <td>
+                        <select onchange="updateStatus('${inc._id}', this.value)" class="table-select">
+                            <option value="active" ${inc.status === 'active' ? 'selected' : ''}>Active</option>
+                            <option value="resolved" ${inc.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                            <option value="expired" ${inc.status === 'expired' ? 'selected' : ''}>Expired</option>
+                            <option value="false_report" ${inc.status === 'false_report' ? 'selected' : ''}>False Report</option>
+                        </select>
+                    </td>
+                    <td>${escapeHtml(inc.reportedBy?.name || 'Unknown')}</td>
+                    <td class="mono">✓ ${inc.verificationCount || 0}</td>
+                    <td class="mono">${timeAgo(inc.createdAt)}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteIncident('${inc._id}')" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
         async function updateStatus(id, status) {
             try {
                 const data = await apiFetch(`/admin/incidents/${id}/status`, {
@@ -288,7 +438,6 @@
             }
         }
 
-        // Delete incident
         async function deleteIncident(id) {
             if (!confirm('Are you sure you want to delete this incident?')) return;
             try {
@@ -305,36 +454,52 @@
             }
         }
 
-        // Load users
         async function loadUsers() {
             try {
                 const data = await apiFetch('/admin/users');
                 if (!data?.success) return;
-
-                document.getElementById('usersBody').innerHTML = data.users.map(u => `
-                    <tr style="border-bottom:1px solid var(--border)">
-                        <td style="padding:.5rem">${escapeHtml(u.name)}</td>
-                        <td style="padding:.5rem">${escapeHtml(u.email)}</td>
-                        <td style="padding:.5rem">
-                            <select onchange="updateRole('${u._id}', this.value)" style="padding:.25rem; border:1px solid var(--border); border-radius:4px; font-size:.8rem">
-                                <option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option>
-                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                            </select>
-                        </td>
-                        <td style="padding:.5rem">⭐ ${u.reputation || 0}</td>
-                        <td style="padding:.5rem">${u.reportsCount || 0}</td>
-                        <td style="padding:.5rem">${formatDate(u.createdAt)}</td>
-                        <td style="padding:.5rem">
-                            <span class="severity-badge ${u.isActive ? 'severity-low' : 'severity-high'}">${u.isActive ? 'Active' : 'Inactive'}</span>
-                        </td>
-                    </tr>
-                `).join('');
+                cachedUsers = data.users || [];
+                filterUserRows();
             } catch (err) {
                 console.error('Load users error:', err);
             }
         }
 
-        // Update user role
+        function filterUserRows() {
+            const q = (document.getElementById('userSearchInput')?.value || '').trim().toLowerCase();
+            const role = document.getElementById('userRoleFilter')?.value || '';
+            const filtered = cachedUsers.filter(u => {
+                const matchesRole = !role || u.role === role;
+                const matchesQuery = !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
+                return matchesRole && matchesQuery;
+            });
+
+            const tbody = document.getElementById('usersBody');
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data">No matching users</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(u => `
+                <tr>
+                    <td style="color:var(--white); font-weight:500;">${escapeHtml(u.name)}</td>
+                    <td class="mono" style="font-size:0.8rem;">${escapeHtml(u.email)}</td>
+                    <td>
+                        <select onchange="updateRole('${u._id}', this.value)" class="table-select">
+                            <option value="user" ${u.role === 'user' ? 'selected' : ''}>User</option>
+                            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                        </select>
+                    </td>
+                    <td class="mono" style="color:var(--safe-bright); font-weight:600;">${u.reputation || 0} pts</td>
+                    <td class="mono">${u.reportsCount || 0} / ${u.verifiedReportsCount || 0} verified</td>
+                    <td class="mono">${formatDate(u.createdAt)}</td>
+                    <td>
+                        <span class="severity-badge ${u.isActive ? 'severity-low' : 'severity-high'}">${u.isActive ? 'Active' : 'Inactive'}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
         async function updateRole(id, role) {
             try {
                 const data = await apiFetch(`/admin/users/${id}/role`, {
@@ -354,13 +519,6 @@
         function setText(id, val) {
             const el = document.getElementById(id);
             if (el) el.textContent = val;
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            const d = document.createElement('div');
-            d.textContent = str;
-            return d.innerHTML;
         }
     </script>
 </body>

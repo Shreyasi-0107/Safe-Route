@@ -3,18 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safe Route Finder - SafeRoute</title>
+    <title>Safe Route Finder — SafeRoute</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/map.css">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        .route-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .route-card-metric {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin: 0.7rem 0;
+            padding: 0.6rem;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--line);
+        }
+        .route-metric-item { display: flex; flex-direction: column; }
+        .route-metric-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; color: var(--white); }
+        .route-metric-lbl { font-size: 0.68rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.04em; }
+        .risk-meter {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            margin-top: 0.45rem;
+        }
+        .risk-meter-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+        .pin-dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 0.35rem;
+        }
+        @media (max-width: 960px) {
+            .route-layout { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="/"><span class="logo">🛡️</span><span class="brand-name">SafeRoute</span></a>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+                <span class="nav-live-pill"><span class="nav-live-dot"></span>OSRM GEO</span>
             </div>
+
             <ul class="nav-links" id="navLinks">
                 <li><a href="/">Home</a></li>
                 <li><a href="/dashboard.html">Live Map</a></li>
@@ -26,58 +72,91 @@
                 <li id="loginNavItem"><a href="/login.html" class="btn-nav">Login</a></li>
                 <li id="logoutNavItem" style="display:none"><a href="#" onclick="logout()" class="btn-nav btn-logout">Logout</a></li>
             </ul>
-            <div class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
+                <span></span><span></span><span></span>
+            </div>
         </div>
     </nav>
 
     <div class="page-container">
         <div class="page-header">
-            <h1>🛣️ Safe Route Finder</h1>
-            <p class="text-muted">Find the safest route between two locations based on community-reported incidents</p>
+            <div>
+                <div class="page-eyebrow">HAZARD-AWARE OSRM ROUTING</div>
+                <h1>Safe Route Finder</h1>
+                <p>Compare OSRM driving corridors scored against live community-reported emergency zones.</p>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:0.5rem; font-size:0.84rem; color:var(--dark-light); cursor:pointer; padding:0.5rem 0.9rem; border-radius:12px; background:var(--surface); border:1px solid var(--line);">
+                <input type="checkbox" id="toggleIncidentsOverlay" checked onchange="toggleHazardLayer(this.checked)" style="accent-color:var(--emergency);">
+                Show Active Hazards on Map
+            </label>
         </div>
 
-        <div style="display:grid; grid-template-columns:350px 1fr; gap:1.5rem; align-items:start;">
-            <!-- Controls Panel -->
+        <div class="route-layout">
+            <!-- Left Controls & Comparison Cards -->
             <div>
-                <div class="card">
-                    <h3>📍 Enter Locations</h3>
-                    <div class="form-group">
-                        <label>Start Location</label>
-                        <input type="text" id="startAddress" placeholder="Click map or enter coordinates">
-                        <div class="form-row" style="margin-top:.35rem">
-                            <input type="number" id="startLat" step="any" placeholder="Lat" style="font-size:.82rem">
-                            <input type="number" id="startLng" step="any" placeholder="Lng" style="font-size:.82rem">
-                        </div>
-                        <button type="button" class="btn btn-outline btn-sm" onclick="detectStart()" style="margin-top:.35rem">📍 Use My Location</button>
-                    </div>
-
-                    <div class="form-group" style="margin-top:.75rem">
-                        <label>End Location</label>
-                        <input type="text" id="endAddress" placeholder="Click map or enter coordinates">
-                        <div class="form-row" style="margin-top:.35rem">
-                            <input type="number" id="endLat" step="any" placeholder="Lat" style="font-size:.82rem">
-                            <input type="number" id="endLng" step="any" placeholder="Lng" style="font-size:.82rem">
+                <div class="card glass-sheen">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h3 style="margin:0;">Route Waypoints</h3>
+                        <div style="display:flex; gap:0.4rem;">
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="swapLocations()" title="Swap Start and End">⇅ Swap</button>
+                            <button type="button" class="btn btn-ghost btn-sm" onclick="clearWaypoints()" title="Clear points">Clear</button>
                         </div>
                     </div>
 
-                    <p class="text-muted" style="font-size:.78rem; margin:.5rem 0">💡 Click on the map to set start (1st click) and end (2nd click) points</p>
+                    <div class="form-group geocode-wrap">
+                        <label for="startAddress"><span class="pin-dot" style="background:#34D399;"></span>Origin Location</label>
+                        <div style="display:flex; gap:0.45rem;">
+                            <input type="text" id="startAddress" placeholder="Search place or click map (1st click)" autocomplete="off">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="geocodePoint('start')">Find</button>
+                        </div>
+                        <div id="startGeocodeResults" class="geocode-results"></div>
+                        <div class="form-row" style="margin-top:0.45rem;">
+                            <input type="number" id="startLat" step="any" placeholder="Lat" class="mono" style="font-size:0.8rem;">
+                            <input type="number" id="startLng" step="any" placeholder="Lng" class="mono" style="font-size:0.8rem;">
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="detectStart()" style="margin-top:0.45rem;">
+                            📍 Use My Current Location
+                        </button>
+                    </div>
+
+                    <div class="form-group geocode-wrap" style="margin-top:1rem;">
+                        <label for="endAddress"><span class="pin-dot" style="background:#FF5A3C;"></span>Destination</label>
+                        <div style="display:flex; gap:0.45rem;">
+                            <input type="text" id="endAddress" placeholder="Search place or click map (2nd click)" autocomplete="off">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="geocodePoint('end')">Find</button>
+                        </div>
+                        <div id="endGeocodeResults" class="geocode-results"></div>
+                        <div class="form-row" style="margin-top:0.45rem;">
+                            <input type="number" id="endLat" step="any" placeholder="Lat" class="mono" style="font-size:0.8rem;">
+                            <input type="number" id="endLng" step="any" placeholder="Lng" class="mono" style="font-size:0.8rem;">
+                        </div>
+                    </div>
+
+                    <p class="text-muted" style="font-size:0.78rem; margin:0.6rem 0 0.9rem;">
+                        Tip: Click anywhere on the map to alternate setting Origin (1st) and Destination (2nd).
+                    </p>
 
                     <button class="btn btn-primary btn-full" onclick="calculateRoute()" id="calcBtn">
-                        🛣️ Find Safe Route
+                        Calculate Safe Route
                     </button>
                 </div>
 
-                <!-- Route Results -->
-                <div id="routeResults" style="margin-top:1rem"></div>
+                <!-- Route Comparison Results -->
+                <div id="routeResults" style="margin-top:1rem;"></div>
 
-                <div class="card" style="margin-top:1rem">
-                    <p style="font-size:.78rem; color:var(--gray)">⚠️ Route safety is based on crowd-sourced reports and may not reflect current conditions. Always follow official emergency instructions.</p>
+                <div class="card" style="margin-top:1rem; padding:1rem 1.15rem;">
+                    <p style="font-size:0.78rem; color:var(--gray); margin:0;">
+                        Route safety scores evaluate proximity to active community-reported hazards. Always obey road barriers and official emergency advisories.
+                    </p>
                 </div>
             </div>
 
-            <!-- Map -->
-            <div class="card" style="padding:.5rem">
-                <div id="map" style="height:calc(100vh - 180px); min-height:500px; border-radius:8px;"></div>
+            <!-- Right Map Presentation -->
+            <div class="card glass-sheen" style="padding:0.65rem; position:sticky; top:82px;">
+                <div class="map-container" style="min-height:560px;">
+                    <div id="map" style="height:calc(100vh - 205px); min-height:560px;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -86,7 +165,6 @@
     <script src="/js/common.js"></script>
     <script src="/js/auth.js"></script>
     <script>
-        // Init map
         const routeMap = L.map('map').setView([31.22, 75.77], 12);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
@@ -94,9 +172,56 @@
 
         let startMarker = null, endMarker = null;
         let routeLines = [];
+        let hazardMarkers = [];
         let clickCount = 0;
 
-        // Click map to set start/end
+        // Load active incidents onto route map for visual hazard awareness
+        async function loadHazardsOverlay() {
+            try {
+                const data = await apiFetch('/incidents?status=active&limit=100');
+                if (!data?.success) return;
+                hazardMarkers.forEach(m => routeMap.removeLayer(m));
+                hazardMarkers = [];
+
+                (data.incidents || []).forEach(inc => {
+                    if (!inc.location?.coordinates) return;
+                    const coords = inc.location.coordinates;
+                    const m = L.circleMarker([coords[1], coords[0]], {
+                        radius: inc.severity === 'critical' ? 9 : 7,
+                        fillColor: getMarkerColor(inc.severity),
+                        color: '#fff',
+                        weight: 1.5,
+                        fillOpacity: 0.78
+                    });
+                    m.bindPopup(`<div class="popup-content"><h4>${escapeHtml(inc.title)}</h4><p>${escapeHtml(getTypeLabel(inc.type))}</p><span class="severity-badge severity-${inc.severity}">${escapeHtml(inc.severity)}</span></div>`);
+                    if (document.getElementById('toggleIncidentsOverlay')?.checked) {
+                        m.addTo(routeMap);
+                    }
+                    hazardMarkers.push(m);
+                });
+            } catch (e) {
+                console.warn('Could not load hazards overlay');
+            }
+        }
+        loadHazardsOverlay();
+
+        function toggleHazardLayer(show) {
+            hazardMarkers.forEach(m => show ? m.addTo(routeMap) : routeMap.removeLayer(m));
+        }
+
+        // Prefill destination from URL if navigated from Shelters
+        (function checkUrlParams() {
+            const p = new URLSearchParams(window.location.search);
+            const eLat = parseFloat(p.get('endLat'));
+            const eLng = parseFloat(p.get('endLng'));
+            const eName = p.get('endName');
+            if (!isNaN(eLat) && !isNaN(eLng)) {
+                setEnd(eLat, eLng);
+                if (eName) document.getElementById('endAddress').value = eName;
+                routeMap.setView([eLat, eLng], 14);
+            }
+        })();
+
         routeMap.on('click', function(e) {
             clickCount++;
             if (clickCount % 2 === 1) {
@@ -108,16 +233,83 @@
 
         function setStart(lat, lng) {
             if (startMarker) routeMap.removeLayer(startMarker);
-            startMarker = L.marker([lat, lng], { title: 'Start' }).addTo(routeMap).bindPopup('🟢 Start').openPopup();
+            startMarker = L.circleMarker([lat, lng], {
+                radius: 9, fillColor: '#34D399', color: '#050811', weight: 3, fillOpacity: 1
+            }).addTo(routeMap).bindPopup('🟢 Origin').openPopup();
             document.getElementById('startLat').value = lat.toFixed(6);
             document.getElementById('startLng').value = lng.toFixed(6);
         }
 
         function setEnd(lat, lng) {
             if (endMarker) routeMap.removeLayer(endMarker);
-            endMarker = L.marker([lat, lng], { title: 'End' }).addTo(routeMap).bindPopup('🔴 End').openPopup();
+            endMarker = L.circleMarker([lat, lng], {
+                radius: 9, fillColor: '#FF5A3C', color: '#050811', weight: 3, fillOpacity: 1
+            }).addTo(routeMap).bindPopup('🔴 Destination').openPopup();
             document.getElementById('endLat').value = lat.toFixed(6);
             document.getElementById('endLng').value = lng.toFixed(6);
+        }
+
+        function swapLocations() {
+            const sLat = document.getElementById('startLat').value;
+            const sLng = document.getElementById('startLng').value;
+            const sAddr = document.getElementById('startAddress').value;
+            const eLat = document.getElementById('endLat').value;
+            const eLng = document.getElementById('endLng').value;
+            const eAddr = document.getElementById('endAddress').value;
+
+            document.getElementById('startAddress').value = eAddr;
+            document.getElementById('endAddress').value = sAddr;
+            if (eLat && eLng) setStart(parseFloat(eLat), parseFloat(eLng));
+            else { document.getElementById('startLat').value = ''; document.getElementById('startLng').value = ''; }
+            if (sLat && sLng) setEnd(parseFloat(sLat), parseFloat(sLng));
+            else { document.getElementById('endLat').value = ''; document.getElementById('endLng').value = ''; }
+        }
+
+        function clearWaypoints() {
+            if (startMarker) { routeMap.removeLayer(startMarker); startMarker = null; }
+            if (endMarker) { routeMap.removeLayer(endMarker); endMarker = null; }
+            routeLines.forEach(l => routeMap.removeLayer(l));
+            routeLines = [];
+            clickCount = 0;
+            ['startAddress', 'startLat', 'startLng', 'endAddress', 'endLat', 'endLng'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('routeResults').innerHTML = '';
+        }
+
+        async function geocodePoint(which) {
+            const input = document.getElementById(`${which}Address`);
+            const box = document.getElementById(`${which}GeocodeResults`);
+            const q = input.value.trim();
+            if (q.length < 3) {
+                showToast('Enter at least 3 characters to search', 'info');
+                return;
+            }
+            try {
+                const res = await fetch('/api/geocode?q=' + encodeURIComponent(q));
+                const data = await res.json();
+                if (!data.results || data.results.length === 0) {
+                    box.innerHTML = '<div class="geocode-item">No matching locations found</div>';
+                    box.classList.add('open');
+                    return;
+                }
+                box.innerHTML = data.results.map(r => `
+                    <div class="geocode-item" onclick='applyGeocode("${which}", ${JSON.stringify(r.name)}, ${r.lat}, ${r.lng})'>
+                        ${escapeHtml(r.name)}
+                    </div>
+                `).join('');
+                box.classList.add('open');
+            } catch {
+                showToast('Geocoding unavailable — click on the map instead', 'error');
+            }
+        }
+
+        function applyGeocode(which, name, lat, lng) {
+            document.getElementById(`${which}Address`).value = name.split(',').slice(0, 2).join(',');
+            document.getElementById(`${which}GeocodeResults`).classList.remove('open');
+            if (which === 'start') setStart(lat, lng);
+            else setEnd(lat, lng);
+            routeMap.setView([lat, lng], 14);
         }
 
         function detectStart() {
@@ -126,7 +318,7 @@
                 pos => {
                     setStart(pos.coords.latitude, pos.coords.longitude);
                     routeMap.setView([pos.coords.latitude, pos.coords.longitude], 14);
-                    showToast('Location detected!', 'success');
+                    showToast('Origin location detected!', 'success');
                 },
                 () => showToast('Could not detect location', 'error')
             );
@@ -140,15 +332,14 @@
             const endLng = parseFloat(document.getElementById('endLng').value);
 
             if (isNaN(startLat) || isNaN(startLng) || isNaN(endLat) || isNaN(endLng)) {
-                showToast('Please set both start and end locations', 'error');
+                showToast('Please set both origin and destination locations', 'error');
                 return;
             }
 
             const btn = document.getElementById('calcBtn');
             btn.disabled = true;
-            btn.textContent = 'Calculating...';
+            btn.textContent = 'Analyzing Hazard Corridors...';
 
-            // Clear old routes
             routeLines.forEach(l => routeMap.removeLayer(l));
             routeLines = [];
 
@@ -161,51 +352,75 @@
                 if (!data || !data.success) {
                     showToast(data?.message || 'Route calculation failed', 'error');
                     btn.disabled = false;
-                    btn.textContent = '🛣️ Find Safe Route';
+                    btn.textContent = 'Calculate Safe Route';
                     return;
                 }
 
-                // Draw routes on map
-                const colors = ['#16a34a', '#2563eb', '#f59e0b', '#dc2626'];
+                const colors = ['#38BDF8', '#F59E0B', '#EF4444', '#A78BFA'];
                 const resultsDiv = document.getElementById('routeResults');
                 let html = '';
 
                 data.routes.forEach((route, i) => {
-                    const color = colors[i % colors.length];
+                    const baseColor = route.isRecommended ? '#38BDF8' : colors[i % colors.length];
                     const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
-                    const line = L.polyline(coords, {
-                        color: route.isRecommended ? '#16a34a' : color,
+                    const line = L.polyline([], {
+                        color: baseColor,
                         weight: route.isRecommended ? 6 : 4,
-                        opacity: route.isRecommended ? 0.9 : 0.6
+                        opacity: route.isRecommended ? 0.94 : 0.62,
+                        dashArray: route.isRecommended ? null : '7 5'
                     }).addTo(routeMap);
                     routeLines.push(line);
+
+                    animateRouteDraw(line, coords, route.isRecommended);
 
                     const riskClass = route.riskLabel?.includes('SAFE') ? 'risk-safe' :
                                      route.riskLabel?.includes('LOW') ? 'risk-low' :
                                      route.riskLabel?.includes('MODERATE') ? 'risk-moderate' :
                                      route.riskLabel?.includes('HIGH') ? 'risk-high' : 'risk-critical';
 
+                    const riskPct = Math.min(100, Math.max(8, Math.round((route.riskScore || 0) * 10)));
+                    const meterColor = route.isRecommended ? '#34D399' : (riskPct > 60 ? '#FF4D5A' : riskPct > 30 ? '#FBBF24' : '#38BDF8');
+
                     html += `
-                        <div class="route-info-box ${route.isRecommended ? 'recommended' : ''}" onclick="focusRoute(${i})">
-                            <h4>${route.isRecommended ? '⭐ Recommended' : `Route ${i + 1}`}</h4>
-                            <div class="route-details">
-                                <span>📏 ${route.distanceKm} km</span>
-                                <span>⏱️ ${route.durationMin} min</span>
-                                <span class="risk-label ${riskClass}">${route.riskLabel || 'UNKNOWN'}</span>
+                        <div class="route-info-box ${route.isRecommended ? 'recommended' : riskPct > 65 ? 'high-risk' : ''}" onclick="focusRoute(${i})">
+                            <h4>
+                                <span>${route.isRecommended ? '★ Recommended Safe Corridor' : `Alternative Route ${i + 1}`}</span>
+                                <span class="risk-label ${riskClass}">${escapeHtml(route.riskLabel || 'UNKNOWN')}</span>
+                            </h4>
+
+                            <div class="route-card-metric">
+                                <div class="route-metric-item">
+                                    <span class="route-metric-val">${route.distanceKm} km</span>
+                                    <span class="route-metric-lbl">Distance</span>
+                                </div>
+                                <div class="route-metric-item">
+                                    <span class="route-metric-val">${route.durationMin} min</span>
+                                    <span class="route-metric-lbl">Est. Time</span>
+                                </div>
+                                <div class="route-metric-item">
+                                    <span class="route-metric-val">${route.nearbyIncidents || 0}</span>
+                                    <span class="route-metric-lbl">Hazards</span>
+                                </div>
                             </div>
-                            <p style="font-size:.78rem; color:var(--gray); margin-top:.35rem">
-                                Risk Score: ${route.riskScore} · ${route.nearbyIncidents || 0} nearby incidents
-                            </p>
+
+                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--gray);">
+                                <span>Calculated Risk Index</span>
+                                <span class="mono" style="color:var(--white);">${route.riskScore} pts</span>
+                            </div>
+                            <div class="risk-meter">
+                                <div class="risk-meter-fill" style="width:${riskPct}%; background:${meterColor};"></div>
+                            </div>
                         </div>
                     `;
                 });
 
                 resultsDiv.innerHTML = html;
 
-                // Fit map to show all routes
                 if (routeLines.length > 0) {
-                    const group = L.featureGroup(routeLines);
-                    routeMap.fitBounds(group.getBounds().pad(0.1));
+                    const allBounds = L.featureGroup(
+                        data.routes.map(r => L.polyline(r.geometry.coordinates.map(c => [c[1], c[0]])))
+                    );
+                    routeMap.fitBounds(allBounds.getBounds().pad(0.12));
                 }
 
             } catch (err) {
@@ -213,12 +428,40 @@
             }
 
             btn.disabled = false;
-            btn.textContent = '🛣️ Find Safe Route';
+            btn.textContent = 'Calculate Safe Route';
+        }
+
+        // Draw route polyline progressively and highlight safest route in emerald green
+        function animateRouteDraw(line, coords, isRecommended) {
+            if (!coords || coords.length === 0) return;
+            const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced || coords.length < 3) {
+                line.setLatLngs(coords);
+                if (isRecommended) line.setStyle({ color: '#34D399' });
+                return;
+            }
+            const totalSteps = 28;
+            let step = 0;
+            const timer = setInterval(() => {
+                step++;
+                const count = Math.max(2, Math.ceil((step / totalSteps) * coords.length));
+                line.setLatLngs(coords.slice(0, count));
+                if (step >= totalSteps) {
+                    clearInterval(timer);
+                    line.setLatLngs(coords);
+                    if (isRecommended) {
+                        line.setStyle({ color: '#34D399', weight: 6.5, opacity: 0.96 });
+                    }
+                }
+            }, 26);
         }
 
         function focusRoute(index) {
             if (routeLines[index]) {
-                routeMap.fitBounds(routeLines[index].getBounds().pad(0.1));
+                routeLines.forEach((l, idx) => {
+                    l.setStyle({ weight: idx === index ? 7 : 4, opacity: idx === index ? 1 : 0.45 });
+                });
+                routeMap.fitBounds(routeLines[index].getBounds().pad(0.12));
             }
         }
     </script>

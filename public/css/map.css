@@ -1,164 +1,321 @@
 /* ============================================
-   SafeRoute - Map Styles
+   SafeRoute - Map, Popups & Route Cards Styles
    ============================================ */
 
 .map-container {
     flex: 1;
     position: relative;
-    min-height: 400px;
+    min-height: 440px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    background: #080D18;
 }
 
 #map {
     width: 100%;
     height: 100%;
-    min-height: 400px;
+    min-height: 440px;
     z-index: 1;
 }
 
-/* --- Full-page map (route/shelter pages) --- */
 .map-full {
-    height: calc(100vh - 56px - 200px);
-    min-height: 400px;
+    height: calc(100vh - 200px);
+    min-height: 440px;
 }
 
-/* --- Map Legend --- */
+/* --- Dark Command-Centre Tile Styling --- */
+.leaflet-container {
+    background: #070B14;
+    font-family: var(--font-body);
+}
+
+.leaflet-tile-pane {
+    filter: invert(1) hue-rotate(190deg) brightness(0.88) contrast(1.04) saturate(0.65);
+}
+
+/* --- Leaflet Zoom Controls --- */
+.leaflet-bar {
+    border: 1px solid var(--line-strong) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+}
+
+.leaflet-bar a {
+    background: rgba(11, 17, 30, 0.88) !important;
+    backdrop-filter: blur(14px);
+    color: var(--white) !important;
+    border-bottom: 1px solid var(--line) !important;
+    width: 34px !important;
+    height: 34px !important;
+    line-height: 34px !important;
+}
+
+.leaflet-bar a:hover {
+    background: rgba(30, 44, 72, 0.95) !important;
+    color: var(--primary) !important;
+}
+
+.leaflet-control-attribution {
+    background: rgba(6, 10, 19, 0.76) !important;
+    backdrop-filter: blur(8px);
+    color: var(--gray-light) !important;
+    font-size: 10px !important;
+    padding: 2px 8px !important;
+}
+
+.leaflet-control-attribution a { color: var(--gray) !important; }
+
+/* --- Floating Liquid Glass Map Legend --- */
 .map-legend {
-    background: var(--white);
-    padding: .75rem 1rem;
-    border-radius: 8px;
-    box-shadow: var(--shadow-md);
-    font-size: .78rem;
-    line-height: 1.8;
+    background: rgba(9, 14, 26, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--line-strong);
+    padding: 0.75rem 0.95rem;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    font-size: 0.76rem;
+    line-height: 1.75;
+    color: var(--dark-light);
 }
 
-.map-legend h4 { font-size: .85rem; margin-bottom: .35rem; }
-.legend-item { display: flex; align-items: center; gap: .35rem; }
+.map-legend h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 0.35rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
 
 .legend-dot {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     display: inline-block;
+    box-shadow: 0 0 8px currentColor;
 }
 
-/* --- Custom Leaflet Popups --- */
+/* --- Custom Liquid Glass Leaflet Popups --- */
 .leaflet-popup-content-wrapper {
-    border-radius: 10px !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,.15) !important;
+    background: linear-gradient(155deg, rgba(16, 23, 40, 0.94), rgba(9, 14, 26, 0.92)) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    color: var(--dark) !important;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7) !important;
     padding: 0 !important;
+}
+
+.leaflet-popup-tip {
+    background: rgba(12, 18, 32, 0.95) !important;
+    border: 1px solid var(--line-strong);
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    color: var(--gray) !important;
+    top: 8px !important;
+    right: 8px !important;
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 16px !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    color: #fff !important;
 }
 
 .leaflet-popup-content {
     margin: 0 !important;
-    min-width: 220px;
-    max-width: 280px;
+    min-width: 235px;
+    max-width: 295px;
 }
 
-.popup-content {
-    padding: .85rem 1rem;
-}
+.popup-content { padding: 1rem 1.05rem; }
 
 .popup-content h4 {
-    font-size: .95rem;
-    margin-bottom: .35rem;
-    color: var(--dark);
+    font-size: 0.96rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--white);
+    padding-right: 1rem;
 }
 
 .popup-content p {
-    font-size: .82rem;
+    font-size: 0.81rem;
     color: var(--gray);
-    margin-bottom: .35rem;
+    margin-bottom: 0.4rem;
+    line-height: 1.45;
 }
 
 .popup-content .popup-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem;
-    font-size: .75rem;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.74rem;
     color: var(--gray-light);
-    margin-top: .5rem;
+    margin-top: 0.55rem;
+    font-family: var(--font-mono);
 }
 
 .popup-type {
-    display: inline-block;
-    padding: .15rem .5rem;
-    border-radius: 12px;
-    font-size: .72rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
     font-weight: 600;
-    background: var(--light);
-    margin-bottom: .35rem;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--line);
+    color: var(--dark-light);
+    margin-bottom: 0.45rem;
 }
 
-/* --- Route Lines --- */
+/* --- Route Comparison Cards --- */
 .route-info-box {
-    background: var(--white);
-    border-radius: var(--radius);
-    padding: 1rem;
+    background: linear-gradient(155deg, rgba(17, 25, 42, 0.76), rgba(10, 15, 27, 0.64));
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--primary);
+    border-radius: 16px;
+    padding: 1.05rem 1.15rem;
     box-shadow: var(--shadow);
-    margin-bottom: .75rem;
-    border-left: 4px solid var(--primary);
+    margin-bottom: 0.85rem;
     cursor: pointer;
-    transition: box-shadow .2s;
+    transition: all 0.2s ease;
 }
 
-.route-info-box:hover { box-shadow: var(--shadow-md); }
-
-.route-info-box.recommended { border-left-color: var(--success); background: #f0fdf4; }
-.route-info-box.high-risk { border-left-color: var(--danger); }
-
-.route-info-box h4 { font-size: .95rem; margin-bottom: .35rem; }
-.route-details { display: flex; gap: 1rem; font-size: .82rem; color: var(--gray); }
-
-.risk-label {
-    display: inline-block;
-    padding: .2rem .6rem;
-    border-radius: 12px;
-    font-size: .75rem;
-    font-weight: 700;
+.route-info-box:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
-.risk-safe { background: #dcfce7; color: #166534; }
-.risk-low { background: #fef3c7; color: #92400e; }
-.risk-moderate { background: #fed7aa; color: #c2410c; }
-.risk-high { background: #fecaca; color: #991b1b; }
-.risk-critical { background: #991b1b; color: #fff; }
-
-/* --- Shelter Popup --- */
-.shelter-popup h4 { color: var(--success); }
-
-.shelter-popup .capacity-bar {
-    width: 100%;
-    height: 6px;
-    background: #e2e8f0;
-    border-radius: 3px;
-    overflow: hidden;
-    margin: .35rem 0;
+.route-info-box.recommended {
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.13), rgba(10, 20, 30, 0.72));
+    border-color: rgba(16, 185, 129, 0.38);
+    border-left: 3px solid var(--safe-bright);
 }
 
-.shelter-popup .capacity-fill {
-    height: 100%;
-    background: var(--success);
-    border-radius: 3px;
-    transition: width .3s;
+.route-info-box.high-risk {
+    border-left-color: var(--danger);
 }
 
-/* --- Marker Colors --- */
-.marker-icon {
+.route-info-box h4 {
+    font-size: 0.96rem;
+    color: var(--white);
+    margin-bottom: 0.45rem;
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    width: 32px;
-    height: 32px;
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
-    border: 2px solid #fff;
-    box-shadow: 0 2px 5px rgba(0,0,0,.3);
+    justify-content: space-between;
+    gap: 0.5rem;
 }
 
-.marker-icon span { transform: rotate(45deg); }
+.route-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--dark-light);
+    font-family: var(--font-mono);
+}
+
+.risk-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid transparent;
+}
+
+.risk-safe { background: rgba(16, 185, 129, 0.16); color: #34D399; border-color: rgba(16, 185, 129, 0.35); }
+.risk-low { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border-color: rgba(245, 158, 11, 0.35); }
+.risk-moderate { background: rgba(249, 115, 22, 0.18); color: #FB923C; border-color: rgba(249, 115, 22, 0.35); }
+.risk-high { background: rgba(255, 77, 90, 0.18); color: #FF6B77; border-color: rgba(255, 77, 90, 0.38); }
+.risk-critical { background: #E11D48; color: #fff; }
+
+/* --- Shelter Capacity Bars --- */
+.shelter-popup h4 { color: var(--safe-bright); }
+
+.shelter-popup .capacity-bar,
+.capacity-bar {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.45rem 0;
+}
+
+.shelter-popup .capacity-fill,
+.capacity-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10B981, #34D399);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+/* --- Geocode Search Dropdown --- */
+.geocode-wrap { position: relative; }
+
+.geocode-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 800;
+    background: rgba(10, 16, 30, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+}
+
+.geocode-results.open { display: block; }
+
+.geocode-item {
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8rem;
+    color: var(--dark-light);
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.15s ease;
+}
+
+.geocode-item:last-child { border-bottom: none; }
+.geocode-item:hover { background: rgba(56, 189, 248, 0.14); color: #fff; }
+
+/* --- Pulsing Hazard Markers on Leaflet Map --- */
+.hazard-marker-pulse {
+    animation: leafletHazardPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes leafletHazardPulse {
+    0%, 100% { stroke-opacity: 0.95; fill-opacity: 0.92; }
+    50%      { stroke-opacity: 0.35; fill-opacity: 0.55; }
+}
 
 /* --- Responsive --- */
 @media (max-width: 768px) {
-    .map-full { height: 350px; }
+    .map-full { height: 360px; }
 }

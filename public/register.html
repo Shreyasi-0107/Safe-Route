@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - SafeRoute</title>
+    <title>Register — SafeRoute</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/theme.css">
 </head>
@@ -11,16 +11,31 @@
     <nav class="navbar">
         <div class="nav-container">
             <div class="nav-brand">
-                <a href="/"><span class="logo">🛡️</span><span class="brand-name">SafeRoute</span></a>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard.html">Live Map</a></li>
+                <li><a href="/route.html">Safe Route</a></li>
+                <li><a href="/login.html" class="btn-nav">Sign In</a></li>
+            </ul>
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
+                <span></span><span></span><span></span>
             </div>
         </div>
     </nav>
 
     <div class="auth-container">
-        <div class="auth-card">
+        <div class="auth-card glass-sheen">
             <div class="auth-header">
-                <h2>📝 Create Account</h2>
-                <p>Join SafeRoute to report incidents and help your community</p>
+                <div class="page-eyebrow" style="justify-content:center;">JOIN THE RESPONSE NETWORK</div>
+                <h2>Create SafeRoute Account</h2>
+                <p>Report incidents, confirm alerts, and earn trusted reporter status</p>
             </div>
 
             <div id="alertMsg" class="alert" style="display:none" role="alert" aria-live="polite"></div>
@@ -66,8 +81,6 @@
 
     <script src="/js/common.js"></script>
     <script>
-        // Already logged in? Go to the app. (To test registering again, log out
-        // first or use a private window.)
         if (localStorage.getItem('token')) {
             window.location.href = '/dashboard.html';
         }
@@ -81,7 +94,6 @@
         const btn = document.getElementById('registerBtn');
         const rulesEl = document.getElementById('pwRules');
 
-        // The same rules the server enforces (authController.js)
         const rules = [
             { text: 'At least 8 characters',      test: (v) => v.length >= 8 && v.length <= 64 },
             { text: 'One uppercase letter (A-Z)', test: (v) => /[A-Z]/.test(v) },
@@ -124,7 +136,6 @@
             const email = emailEl.value.trim();
             const password = pwEl.value;
 
-            // Safety net in case the button was re-enabled by hand
             if (!passwordsOk()) {
                 showAlert('Please meet all the password requirements.', 'error');
                 return;
@@ -148,7 +159,6 @@
                     showAlert('Account created! Redirecting to dashboard...', 'success');
                     setTimeout(() => window.location.href = '/dashboard.html', 1500);
                 } else {
-                    // e.g. "An account with this email already exists. Please log in instead."
                     showAlert(data.message || 'Registration failed', 'error');
                     btn.textContent = 'Create Account';
                     updateState();

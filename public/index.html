@@ -1,617 +1,391 @@
-<!--mongodb://127.0.0.1:27017-->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeRoute - Emergency Monitoring System</title>
-
+    <title>SafeRoute — Emergency Command & Safe Navigation Platform</title>
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/theme.css">
 </head>
 
 <body>
-
     <nav class="navbar">
         <div class="nav-container">
-
             <div class="nav-brand">
-                <span class="logo">🛡️</span>
-                <span class="brand-name">SafeRoute</span>
+                <a href="/">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </span>
+                    <span class="brand-name">SafeRoute</span>
+                </a>
+                <span class="nav-live-pill"><span class="nav-live-dot"></span>LIVE OPS</span>
             </div>
 
             <ul class="nav-links" id="navLinks">
-                <li><a href="/">Home</a></li>
+                <li><a href="/" class="active">Home</a></li>
                 <li><a href="/dashboard.html">Live Map</a></li>
                 <li><a href="/shelters.html">Shelters</a></li>
                 <li><a href="/route.html">Safe Route</a></li>
                 <li><a href="/report.html" id="reportLink">Report</a></li>
-
-                <li id="profileNavItem" style="display:none">
-                    <a href="/profile.html">Profile</a>
-                </li>
-
-                <li id="adminNavItem" style="display:none">
-                    <a href="/admin.html">Admin</a>
-                </li>
-
-                <li id="loginNavItem">
-                    <a href="/login.html" class="btn-nav">Login</a>
-                </li>
-
-                <li id="logoutNavItem" style="display:none">
-                    <a href="#" onclick="logout()" class="btn-nav btn-logout">
-                        Logout
-                    </a>
-                </li>
+                <li id="profileNavItem" style="display:none"><a href="/profile.html">Profile</a></li>
+                <li id="adminNavItem" style="display:none"><a href="/admin.html">Admin</a></li>
+                <li id="loginNavItem"><a href="/login.html" class="btn-nav">Login</a></li>
+                <li id="logoutNavItem" style="display:none"><a href="#" onclick="logout()" class="btn-nav btn-logout">Logout</a></li>
             </ul>
 
-            <div class="hamburger" onclick="toggleNav()">
+            <div class="hamburger" onclick="toggleNav()" aria-label="Toggle navigation" role="button" tabindex="0">
                 <span></span>
                 <span></span>
                 <span></span>
             </div>
-
         </div>
     </nav>
 
-
-    <!-- ================= HERO ================= -->
+    <!-- ================= HERO COMMAND SECTION ================= -->
     <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        REAL-TIME EMERGENCY INTELLIGENCE NETWORK
+                    </div>
 
-        <div class="hero-content">
+                    <h1>Navigate Safely Through Every Crisis</h1>
 
-            <div class="hero-badge">
-                🚨 Community Emergency System
+                    <p class="hero-subtitle">
+                        Community-verified hazard telemetry, intelligent OSRM safe-route scoring, and live shelter capacity coordination.
+                    </p>
+
+                    <p class="hero-desc">
+                        Report road blockages, waterlogging, accidents, or fires in seconds. SafeRoute continuously evaluates active risk zones to steer responders and citizens around danger.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="/report.html" class="btn btn-danger btn-lg">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Report Incident
+                        </a>
+                        <a href="/dashboard.html" class="btn btn-primary btn-lg">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                            Open Live Map
+                        </a>
+                        <a href="/route.html" class="btn btn-success btn-lg">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                            Find Safe Route
+                        </a>
+                        <a href="/shelters.html" class="btn btn-outline btn-lg">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            Find Shelters
+                        </a>
+                    </div>
+
+                    <!-- Live Stats Cards -->
+                    <div class="hero-stats">
+                        <div class="stat-card glass-sheen">
+                            <span class="stat-number" id="totalIncidents">--</span>
+                            <span class="stat-label">Active Incidents</span>
+                        </div>
+                        <div class="stat-card glass-sheen">
+                            <span class="stat-number" id="totalShelters" style="color: var(--safe-bright);">--</span>
+                            <span class="stat-label">Open Shelters</span>
+                        </div>
+                        <div class="stat-card glass-sheen">
+                            <span class="stat-number" id="highSeverity" style="color: #FF6B77;">--</span>
+                            <span class="stat-label">High / Critical Alerts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Liquid-Glass Telemetry Preview -->
+                <div class="hero-telemetry glass-sheen">
+                    <div class="telemetry-header">
+                        <span class="telemetry-title">
+                            <span class="nav-live-dot"></span>
+                            TACTICAL ROUTE &amp; HAZARD MONITOR
+                        </span>
+                        <a href="/dashboard.html" style="font-size:0.78rem; font-weight:600;">Command View →</a>
+                    </div>
+
+                    <div class="telemetry-map-preview" aria-hidden="true">
+                        <svg viewBox="0 0 420 190" width="100%" height="100%" preserveAspectRatio="none">
+                            <defs>
+                                <radialGradient id="vehGlow">
+                                    <stop offset="0%" stop-color="#34D399" stop-opacity="0.55"/>
+                                    <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <!-- Alternative Hazard Route (draws itself) -->
+                            <path class="route-draw-risk" d="M 38 148 Q 160 112 245 78 T 382 42" fill="none" stroke="rgba(255,77,90,0.65)" stroke-width="2.5" stroke-dasharray="6 6"/>
+                            <!-- Safest Route (draws itself and turns emerald green) -->
+                            <path id="safeNavPath" class="route-draw-safe" d="M 38 148 C 95 168, 220 158, 285 118 S 345 55, 382 42" fill="none" stroke="#38BDF8" stroke-width="3.8" stroke-linecap="round"/>
+                            <!-- Pulsing Red Hazard Marker -->
+                            <circle class="hazard-pulse-ring" cx="220" cy="86" r="18" fill="none" stroke="#FF4D5A" stroke-width="1.6"/>
+                            <circle class="hazard-pulse-ring delay" cx="220" cy="86" r="18" fill="none" stroke="#FF4D5A" stroke-width="1.2"/>
+                            <circle cx="220" cy="86" r="24" fill="rgba(255,77,90,0.14)"/>
+                            <circle cx="220" cy="86" r="7" fill="#FF4D5A" stroke="#fff" stroke-width="1.5"/>
+                            <!-- Secondary Caution Zone -->
+                            <circle cx="138" cy="112" r="16" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.4)" stroke-width="1"/>
+                            <circle cx="138" cy="112" r="5" fill="#FBBF24"/>
+                            <!-- Origin & Safe Shelter Destination -->
+                            <circle cx="38" cy="148" r="6" fill="#38BDF8" stroke="#050811" stroke-width="2"/>
+                            <circle cx="382" cy="42" r="7" fill="#34D399" stroke="#050811" stroke-width="2"/>
+                            <!-- Sleek Navigation Vehicle Gliding Along Safe Route -->
+                            <g>
+                                <circle r="15" fill="url(#vehGlow)"/>
+                                <rect x="-9" y="-5.5" width="18" height="11" rx="4" fill="#FFFFFF" stroke="#050811" stroke-width="1.2"/>
+                                <rect x="1" y="-3.8" width="4.5" height="7.6" rx="1.5" fill="#0EA5E9"/>
+                                <animateMotion dur="4.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.42 0 0.58 1">
+                                    <mpath href="#safeNavPath"/>
+                                </animateMotion>
+                            </g>
+                            <rect x="284" y="138" width="122" height="26" rx="8" fill="rgba(16,185,129,0.22)" stroke="rgba(52,211,153,0.45)"/>
+                            <text x="345" y="155" text-anchor="middle" fill="#6EE7B7" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">SAFEST ROUTE</text>
+                        </svg>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+                        <span style="font-size:0.75rem; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.06em;">Live Incident Feed</span>
+                        <span style="font-family:var(--font-mono); font-size:0.72rem; color:var(--primary);">OSRM + MongoDB Geo</span>
+                    </div>
+
+                    <div id="heroLiveTicker" class="telemetry-ticker">
+                        <div class="ticker-row"><span class="text-muted">Syncing live incident stream...</span></div>
+                    </div>
+                </div>
             </div>
-
-            <h1>SafeRoute</h1>
-
-            <p class="hero-subtitle">
-                Community-powered emergency information and safer route recommendations
-            </p>
-
-            <p class="hero-desc">
-                Report road blocks, floods, accidents, fires, and other emergencies.
-                Help your community navigate safely using real-time crowd-sourced data.
-            </p>
-
-            <div class="hero-buttons">
-
-                <a href="/report.html" class="btn btn-danger">
-                    🚨 Report Incident
-                </a>
-
-                <a href="/dashboard.html" class="btn btn-primary">
-                    🗺️ View Live Map
-                </a>
-
-                <a href="/route.html" class="btn btn-success">
-                    📍 Find Safe Route
-                </a>
-
-                <a href="/shelters.html" class="btn btn-warning">
-                    🏠 Find Shelters
-                </a>
-
-            </div>
-
         </div>
-
-
-        <!-- ================= STATS ================= -->
-        <div class="hero-stats">
-
-            <div class="stat-card">
-                <div class="stat-number" id="totalIncidents">
-                    --
-                </div>
-
-                <div class="stat-label">
-                    Active Incidents
-                </div>
-            </div>
-
-
-            <div class="stat-card">
-                <div class="stat-number" id="totalShelters">
-                    --
-                </div>
-
-                <div class="stat-label">
-                    Open Shelters
-                </div>
-            </div>
-
-
-            <div class="stat-card">
-                <div class="stat-number" id="highSeverity">
-                    --
-                </div>
-
-                <div class="stat-label">
-                    High Severity
-                </div>
-            </div>
-
-        </div>
-
     </section>
-
 
     <!-- ================= FEATURES ================= -->
     <section class="features">
-
         <div class="container">
-
-            <h2 class="section-title">
-                How SafeRoute Works
-            </h2>
-
-            <div class="features-grid">
-
-                <div class="feature-card">
-                    <div class="feature-icon">📣</div>
-
-                    <h3>
-                        Report Incidents
-                    </h3>
-
-                    <p>
-                        Report road blocks, floods, accidents, fires,
-                        and other emergencies with location and severity details.
-                    </p>
-                </div>
-
-
-                <div class="feature-card">
-                    <div class="feature-icon">🗺️</div>
-
-                    <h3>
-                        Live Map
-                    </h3>
-
-                    <p>
-                        View all incidents on an interactive map with
-                        color-coded markers for different emergency types.
-                    </p>
-                </div>
-
-
-                <div class="feature-card">
-                    <div class="feature-icon">🛣️</div>
-
-                    <h3>
-                        Safe Routes
-                    </h3>
-
-                    <p>
-                        Get route suggestions that avoid high-risk areas
-                        based on community-reported incidents.
-                    </p>
-                </div>
-
-
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-
-                    <h3>
-                        Community Verification
-                    </h3>
-
-                    <p>
-                        Verify incidents reported by others and build
-                        your reputation as a trusted reporter.
-                    </p>
-                </div>
-
-
-                <div class="feature-card">
-                    <div class="feature-icon">🏠</div>
-
-                    <h3>
-                        Find Shelters
-                    </h3>
-
-                    <p>
-                        Locate nearby emergency shelters with capacity,
-                        facilities, and contact information.
-                    </p>
-                </div>
-
-
-                <div class="feature-card">
-                    <div class="feature-icon">📊</div>
-
-                    <h3>
-                        Real-time Analytics
-                    </h3>
-
-                    <p>
-                        Dashboard with charts showing incident patterns,
-                        severity distribution, and trends.
-                    </p>
-                </div>
-
+            <div class="section-header">
+                <div class="page-eyebrow">CAPABILITIES</div>
+                <h2 class="section-title">Built for Rapid Emergency Coordination</h2>
+                <p class="section-subtitle">Every module works together on live geospatial intelligence — from citizen reporting to OSRM hazard-aware routing.</p>
             </div>
 
+            <div class="features-grid">
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(255,77,90,0.14); color:#FF6B77;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h3>Multi-Step Incident Reporting</h3>
+                    <p>Capture road blocks, floods, fires, and structural hazards with GPS detection, interactive map pinning, and duplicate protection.</p>
+                </div>
+
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(56,189,248,0.14); color:#38BDF8;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                    </div>
+                    <h3>Tactical Live Command Map</h3>
+                    <p>Monitor color-coded incident markers, shelter availability, and floating type filters on a responsive dark Leaflet map.</p>
+                </div>
+
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(16,185,129,0.14); color:#34D399;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+                    </div>
+                    <h3>OSRM Safe Route Scoring</h3>
+                    <p>Compare alternative routes ranked by proximity to active hazards, severity weights, distance, and estimated travel duration.</p>
+                </div>
+
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(245,158,11,0.14); color:#FBBF24;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                    </div>
+                    <h3>Community Verification &amp; Trust</h3>
+                    <p>Confirm or dispute field reports in real time, automatically building reporter reputation scores and filtering false alerts.</p>
+                </div>
+
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(34,211,238,0.14); color:#22D3EE;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <h3>Live Shelter Directory</h3>
+                    <p>Locate nearby relief shelters with real-time occupancy bars, available beds, medical/food facilities, and direct emergency contact.</p>
+                </div>
+
+                <div class="feature-card glass-sheen">
+                    <div class="feature-icon-wrap" style="background:rgba(167,139,250,0.14); color:#A78BFA;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <h3>Command Analytics &amp; Admin</h3>
+                    <p>Inspect severity distributions, category breakdowns, 7-day incident trends, and manage incident statuses and user roles.</p>
+                </div>
+            </div>
         </div>
-
     </section>
-
 
     <!-- ================= INCIDENT TYPES ================= -->
     <section class="incident-types">
-
         <div class="container">
-
-            <h2 class="section-title">
-                Reportable Incident Types
-            </h2>
-
-            <div class="types-grid">
-
-                <div class="type-badge type-road">
-                    🚧 Road Blocked
+            <div class="section-header" style="margin-bottom:1.75rem;">
+                <div class="problem-hazard-pill">
+                    <span class="problem-pulse-dot"></span>
+                    ACTIVE HAZARD DETECTION
                 </div>
-
-                <div class="type-badge type-water">
-                    🌊 Waterlogging
-                </div>
-
-                <div class="type-badge type-accident">
-                    💥 Accident
-                </div>
-
-                <div class="type-badge type-fire">
-                    🔥 Fire
-                </div>
-
-                <div class="type-badge type-unsafe">
-                    ⚠️ Unsafe Area
-                </div>
-
-                <div class="type-badge type-traffic">
-                    🚗 Traffic Jam
-                </div>
-
-                <div class="type-badge type-ambulance">
-                    🚑 Ambulance Access
-                </div>
-
-                <div class="type-badge type-shelter">
-                    🏠 Shelter Open
-                </div>
-
-                <div class="type-badge type-shelter">
-                    🏚️ Shelter Closed
-                </div>
-
-                <div class="type-badge type-other">
-                    ❗ Other Emergency
-                </div>
-
+                <h2 class="section-title" style="font-size:1.55rem;">Monitored Hazard Categories</h2>
+                <p class="section-subtitle">Click any category to inspect active reports directly on the Live Command Map</p>
             </div>
 
+            <div class="types-grid">
+                <a href="/dashboard.html?type=road_blocked" class="type-badge" style="border-color:rgba(251,146,60,0.4); color:#FB923C;">🚧 Road Blocked</a>
+                <a href="/dashboard.html?type=waterlogging" class="type-badge" style="border-color:rgba(56,189,248,0.4); color:#38BDF8;">🌊 Waterlogging</a>
+                <a href="/dashboard.html?type=accident" class="type-badge" style="border-color:rgba(244,63,94,0.4); color:#FB7185;">💥 Accident</a>
+                <a href="/dashboard.html?type=fire" class="type-badge" style="border-color:rgba(255,90,60,0.45); color:#FF785A;">🔥 Fire</a>
+                <a href="/dashboard.html?type=unsafe_area" class="type-badge" style="border-color:rgba(251,191,36,0.4); color:#FBBF24;">⚠️ Unsafe Area</a>
+                <a href="/dashboard.html?type=traffic_jam" class="type-badge" style="border-color:rgba(167,139,250,0.4); color:#A78BFA;">🚗 Traffic Jam</a>
+                <a href="/dashboard.html?type=ambulance_access" class="type-badge" style="border-color:rgba(34,211,238,0.4); color:#22D3EE;">🚑 Ambulance Access</a>
+                <a href="/dashboard.html?type=shelter_open" class="type-badge" style="border-color:rgba(52,211,153,0.4); color:#34D399;">🏠 Shelter Open</a>
+                <a href="/dashboard.html?type=shelter_closed" class="type-badge" style="border-color:rgba(148,163,184,0.35); color:#CBD5E1;">🏚️ Shelter Closed</a>
+                <a href="/dashboard.html?type=other" class="type-badge">❗ Other Emergency</a>
+            </div>
         </div>
-
     </section>
-
 
     <!-- ================= RECENT INCIDENTS ================= -->
     <section class="recent-incidents">
-
         <div class="container">
-
-            <h2 class="section-title">
-                Recent Incidents
-            </h2>
+            <div class="page-header" style="margin-bottom:2rem;">
+                <div>
+                    <div class="page-eyebrow">LIVE DISPATCH STREAM</div>
+                    <h2 class="section-title" style="margin-bottom:0.2rem;">Recent Active Incidents</h2>
+                </div>
+                <a href="/dashboard.html" class="btn btn-outline">
+                    View All on Command Map →
+                </a>
+            </div>
 
             <div id="recentIncidentsList" class="incidents-grid">
-
-                <div class="loading-spinner">
-                    Loading incidents...
-                </div>
-
+                <div class="loading-spinner">Loading live incident feed...</div>
             </div>
-
-            <div style="text-align:center; margin-top: 1.5rem">
-
-                <a href="/dashboard.html" class="btn btn-primary">
-                    View All Incidents on Map →
-                </a>
-
-            </div>
-
         </div>
-
     </section>
-
 
     <!-- ================= DISCLAIMER ================= -->
     <section class="disclaimer-section">
-
         <div class="container">
-
             <div class="disclaimer-box">
-
-                <h3>
-                    ⚠️ Important Disclaimer
-                </h3>
-
+                <h3>Important Emergency Advisory</h3>
                 <p>
-                    SafeRoute provides crowd-sourced emergency information.
-                    This information may not be complete or accurate.
-                    <strong>
-                        Always follow official government and emergency service instructions.
-                    </strong>
-
-                    In life-threatening situations, call emergency services immediately:
+                    SafeRoute aggregates crowd-sourced emergency intelligence and may not reflect rapidly evolving field conditions.
+                    <strong>Always follow official government and first-responder instructions.</strong>
+                    In life-threatening situations, contact emergency services immediately:
                 </p>
 
                 <div class="emergency-numbers">
-
-                    <span>🚔 Police: 100</span>
-                    <span>🚑 Ambulance: 108</span>
-                    <span>🚒 Fire: 101</span>
-                    <span>🆘 Disaster: 1078</span>
-
+                    <span class="emergency-pill">Police: 100</span>
+                    <span class="emergency-pill">Ambulance: 108</span>
+                    <span class="emergency-pill">Fire: 101</span>
+                    <span class="emergency-pill">Disaster Mgmt: 1078</span>
                 </div>
-
             </div>
-
         </div>
-
     </section>
-
 
     <!-- ================= FOOTER ================= -->
     <footer class="footer">
-
         <div class="container">
-
             <div class="footer-content">
-
                 <div class="footer-brand">
-                    <span class="logo">🛡️</span>
+                    <span class="brand-mark" style="width:28px;height:28px;border-radius:8px;" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
                     <span>SafeRoute</span>
                 </div>
-
-                <p>
-                    Community-powered emergency information system.
-                    Built with MongoDB, Node.js, Express, Leaflet.js, and OSRM.
-                </p>
-
+                <p>Crowd-sourced emergency monitoring and intelligent safe-route recommendation platform.</p>
             </div>
-
 
             <div class="footer-links">
-
-                <a href="/dashboard.html">
-                    Live Map
-                </a>
-
-                <a href="/route.html">
-                    Safe Route
-                </a>
-
-                <a href="/shelters.html">
-                    Shelters
-                </a>
-
-                <a href="/report.html">
-                    Report Incident
-                </a>
-
+                <a href="/dashboard.html">Live Map</a>
+                <a href="/route.html">Safe Route</a>
+                <a href="/shelters.html">Shelters</a>
+                <a href="/report.html">Report Incident</a>
+                <a href="/profile.html">Profile</a>
             </div>
 
-
             <p class="footer-note">
-                ⚠️ In emergencies, always call 100 (Police),
-                108 (Ambulance), or 101 (Fire).
-                SafeRoute does not replace official emergency services.
+                In active emergencies, dial 100 (Police), 108 (Ambulance), or 101 (Fire). SafeRoute supplements but does not replace official emergency dispatch.
             </p>
-
         </div>
-
     </footer>
-
-
-    <!-- ================= JAVASCRIPT ================= -->
 
     <script src="/js/common.js"></script>
     <script src="/js/auth.js"></script>
 
     <script>
-
-        // ==========================================
-        // LOAD HOMEPAGE STATISTICS
-        // ==========================================
-
         async function loadStats() {
-
             try {
+                const statsRes = await fetch('/api/stats/summary');
+                const s = await statsRes.json();
 
-                // Get overall statistics from backend
-                const statsRes =
-                    await fetch('/api/stats/summary');
+                animateCounter(document.getElementById('totalIncidents'), s.activeIncidents ?? 0);
+                animateCounter(document.getElementById('totalShelters'), s.openShelters ?? 0);
+                animateCounter(document.getElementById('highSeverity'), s.highSeverity ?? 0);
 
-                const s =
-                    await statsRes.json();
+                const incidentsRes = await fetch('/api/incidents?status=active&limit=6');
+                const incidentsData = await incidentsRes.json();
 
+                const list = document.getElementById('recentIncidentsList');
+                const ticker = document.getElementById('heroLiveTicker');
 
-                // ==========================================
-                // UPDATE THE THREE STAT NUMBERS
-                // ==========================================
+                if (incidentsData.success && incidentsData.incidents && incidentsData.incidents.length > 0) {
+                    const incidents = incidentsData.incidents;
 
-                document.getElementById('totalIncidents').textContent =
-                    s.activeIncidents || 0;
+                    if (ticker) {
+                        ticker.innerHTML = incidents.slice(0, 3).map(inc => `
+                            <a href="/dashboard.html?incident=${encodeURIComponent(inc._id)}" class="ticker-row" style="text-decoration:none;">
+                                <span class="ticker-left">
+                                    <span style="color:${getTypeColor(inc.type)}; display:inline-flex;">${getTypeSvg(inc.type, 15)}</span>
+                                    <span class="ticker-title">${escapeHtml(inc.title)}</span>
+                                </span>
+                                <span class="severity-badge severity-${inc.severity}">${escapeHtml(inc.severity)}</span>
+                            </a>
+                        `).join('');
+                    }
 
-                document.getElementById('totalShelters').textContent =
-                    s.openShelters || 0;
-
-                document.getElementById('highSeverity').textContent =
-                    s.highSeverity || 0;
-
-
-                // ==========================================
-                // LOAD RECENT INCIDENTS
-                // ==========================================
-
-                const incidentsRes =
-                    await fetch('/api/incidents?status=active&limit=6');
-
-                const incidentsData =
-                    await incidentsRes.json();
-
-
-                const list =
-                    document.getElementById('recentIncidentsList');
-
-
-                // ==========================================
-                // SHOW RECENT INCIDENT CARDS
-                // ==========================================
-
-                if (
-                    incidentsData.success &&
-                    incidentsData.incidents &&
-                    incidentsData.incidents.length > 0
-                ) {
-
-                    list.innerHTML =
-                        incidentsData.incidents.map(inc => `
-
-                            <div class="incident-card">
-
-                                <div class="incident-card-header">
-
-                                    <span class="type-icon">
-                                        ${getTypeIcon(inc.type)}
-                                    </span>
-
-                                    <span class="severity-badge severity-${inc.severity}">
-                                        ${inc.severity.toUpperCase()}
-                                    </span>
-
-                                </div>
-
-
-                                <h4>
-                                    ${inc.title}
-                                </h4>
-
-
-                                <p>
-                                    ${inc.description.substring(0, 100)}
-                                    ${inc.description.length > 100 ? '...' : ''}
-                                </p>
-
-
-                                <div class="incident-card-footer">
-
-                                    <span>
-                                        ✅ ${inc.verificationCount} confirmations
-                                    </span>
-
-                                    <span>
-                                        ${timeAgo(inc.createdAt)}
-                                    </span>
-
-                                </div>
-
-
-                                <a
-                                    href="/dashboard.html"
-                                    class="btn btn-sm btn-outline"
-                                >
-                                    View on Map
-                                </a>
-
+                    list.innerHTML = incidents.map(inc => `
+                        <div class="incident-card sev-${inc.severity}">
+                            <div class="incident-card-header">
+                                <span class="incident-type-chip" style="color:${getTypeColor(inc.type)};">
+                                    ${getTypeSvg(inc.type, 14)}
+                                    <span>${escapeHtml(getTypeLabel(inc.type))}</span>
+                                </span>
+                                <span class="severity-badge severity-${inc.severity}">
+                                    ${escapeHtml(inc.severity.toUpperCase())}
+                                </span>
                             </div>
 
-                        `).join('');
+                            <h4>${escapeHtml(inc.title)}</h4>
 
+                            <p>
+                                ${escapeHtml((inc.description || '').substring(0, 110))}${(inc.description || '').length > 110 ? '...' : ''}
+                            </p>
+
+                            <div class="incident-card-footer">
+                                <span class="mono">✓ ${inc.verificationCount || 0} confirmed</span>
+                                <span class="mono">${timeAgo(inc.createdAt)}</span>
+                            </div>
+
+                            <a href="/dashboard.html?incident=${encodeURIComponent(inc._id)}" class="btn btn-sm btn-outline" style="width:100%;">
+                                Inspect on Live Map →
+                            </a>
+                        </div>
+                    `).join('');
                 } else {
-
-                    list.innerHTML =
-                        '<p class="no-data">No active incidents reported. Stay safe!</p>';
-
+                    if (ticker) ticker.innerHTML = '<div class="ticker-row"><span class="text-muted">No active hazards reported right now.</span></div>';
+                    list.innerHTML = '<p class="no-data">No active incidents reported. Stay safe!</p>';
                 }
-
             } catch (err) {
-
-                console.error(
-                    'Failed to load stats:',
-                    err
-                );
-
+                console.error('Failed to load stats:', err);
+                const list = document.getElementById('recentIncidentsList');
+                if (list) list.innerHTML = '<p class="no-data">Unable to load live incident stream right now.</p>';
             }
-
         }
-
-
-        // ==========================================
-        // INCIDENT ICONS
-        // ==========================================
-
-        function getTypeIcon(type) {
-
-            const icons = {
-
-                road_blocked: '🚧',
-                waterlogging: '🌊',
-                accident: '💥',
-                fire: '🔥',
-                unsafe_area: '⚠️',
-                traffic_jam: '🚗',
-                ambulance_access: '🚑',
-                shelter_open: '🏠',
-                shelter_closed: '🏚️',
-                other: '❗'
-
-            };
-
-            return icons[type] || '❗';
-
-        }
-
-
-        // ==========================================
-        // TIME AGO
-        // ==========================================
-
-        function timeAgo(dateStr) {
-
-            const diff =
-                Date.now() -
-                new Date(dateStr).getTime();
-
-            const hours =
-                Math.floor(diff / 3600000);
-
-
-            if (hours < 1)
-                return 'Just now';
-
-
-            if (hours < 24)
-                return `${hours}h ago`;
-
-
-            return `${Math.floor(hours / 24)}d ago`;
-
-        }
-
-
-        // ==========================================
-        // START LOADING
-        // ==========================================
 
         loadStats();
-
     </script>
-
 </body>
 </html>

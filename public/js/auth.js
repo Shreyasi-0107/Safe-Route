@@ -5,7 +5,12 @@
 
 (function initAuth() {
     const token = localStorage.getItem('token');
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    let user = null;
+    try {
+        user = JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+        user = null;
+    }
 
     const profileNav = document.getElementById('profileNavItem');
     const adminNav = document.getElementById('adminNavItem');
@@ -13,17 +18,14 @@
     const logoutNav = document.getElementById('logoutNavItem');
 
     if (token && user) {
-        // User is logged in
         if (profileNav) profileNav.style.display = '';
         if (loginNav) loginNav.style.display = 'none';
         if (logoutNav) logoutNav.style.display = '';
 
-        // Show admin link if admin
         if (user.role === 'admin' && adminNav) {
             adminNav.style.display = '';
         }
     } else {
-        // Not logged in
         if (profileNav) profileNav.style.display = 'none';
         if (adminNav) adminNav.style.display = 'none';
         if (loginNav) loginNav.style.display = '';
@@ -51,7 +53,12 @@ function requireAuth() {
 
 // Check if user is admin
 function requireAdmin() {
-    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    let user = null;
+    try {
+        user = JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+        user = null;
+    }
     if (!user || user.role !== 'admin') {
         window.location.href = '/';
         return false;
@@ -61,7 +68,11 @@ function requireAdmin() {
 
 // Get current user from localStorage
 function getCurrentUser() {
-    return JSON.parse(localStorage.getItem('user') || 'null');
+    try {
+        return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+        return null;
+    }
 }
 
 // Get auth headers
